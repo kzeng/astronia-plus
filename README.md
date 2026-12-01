@@ -1,73 +1,55 @@
 <div align="center">
 
-<img width="" src="fastlane/metadata/android/en-US/images/icon.png"  width=160 height=160  align="center">
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="160" height="160" alt="Astronia Plus logo">
 
 # Astronia+
 
 ### M3U8 Player for Android
 
-English
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/kzeng/astronia-plus/blob/main/README-zh_Hans.md">简体中文</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/kzeng/astronia-plus/blob/main/README-zh_Hant.md">正體中文</a>
+English · 简体中文
 
 </div>
 
 Astronia+ is a personal hobby fork of [Astronia](https://github.com/antoniegil/Astronia), made as a tribute to the original project and a place to explore further ideas. It is a lightweight, modern M3U8 player for Android built with Material Design 3. The UI design is inspired by [Seal](https://github.com/JunkFood02/Seal).
 
-## 📱 Screenshoots
+## Features
 
-<div align="center">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="30%" />
-</div>
+- Material Design 3 interface and dark mode
+- EPG and picture-in-picture support
+- Resolution switching and multi-language support (30+)
+- Persistent IPTV channel library with categories, aliases, synchronization, and favorites
+- Adaptive bitrate selection, configurable buffering, and network retry support
 
-## 📖 Features
+## Disclaimer
 
-- 📱 Material Design 3 UI
-- 🌙 Dark mode support
-- 📑 EPG support
-- 📺 Picture-in-Picture mode
-- 🎬 Resolution switching support
-- 🌐 Multi-language support (30+)
-- 📺 Persistent IPTV channel library with categories, aliases, synchronization, and favorites
+This software does not provide live streaming content or built-in subscription sources. Users are responsible for ensuring that their content sources comply with applicable laws. The developers assume no liability for unauthorized use of content sources.
 
-## 🧱 Credits
-
-The UI design and implementation are heavily inspired by [Seal](https://github.com/JunkFood02/Seal), with many components and design patterns adapted from its Material Design 3 implementation.
-
-Additional UI elements and design concepts are borrowed from:
-- [Read You](https://github.com/Ashinch/ReadYou)
-- [Music You](https://github.com/Kyant0/MusicYou)
-
-Libraries and tools:
-- [NextLib Media3 Extension](https://github.com/anilbeesetti/nextlib)
-- [Material color utilities](https://github.com/material-foundation/material-color-utilities)
-- [Monet](https://github.com/Kyant0/Monet)
-- [Compose Markdown](https://github.com/jeziellago/compose-markdown)
-- [Reorderable](https://github.com/Calvin-LL/Reorderable)
-
-## ⚠️ Disclaimer
-
-This software does not provide any live streaming content or built-in subscription sources. Users are solely responsible for the legality of the content sources they use. The developers assume no liability for any legal consequences arising from the use of illegal or unauthorized content sources.
-
-## 📃 License
+## License
 
 [![GitHub](https://img.shields.io/github/license/kzeng/astronia-plus?style=for-the-badge)](https://github.com/kzeng/astronia-plus/blob/main/LICENSE)
 
->Copyright (C) 2026 Astronia
->
->This program is free software: you can redistribute it and/or modify
->it under the terms of the GNU General Public License as published by
->the Free Software Foundation, either version 3 of the License, or
->(at your option) any later version.
->
->This program is distributed in the hope that it will be useful,
->but WITHOUT ANY WARRANTY; without even the implied warranty of
->MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
->GNU General Public License for more details.
+Copyright (C) 2026 Astronia. This program is free software distributed under the GNU General Public License, version 3 or any later version. See [LICENSE](LICENSE) for details.
+
+---
+
+## 简体中文
+
+Astronia+ 是基于 [Astronia](https://github.com/antoniegil/Astronia) 的个人兴趣 fork，致敬原项目并继续探索。它是一款轻量、现代化的 Android M3U8 播放器，采用 Material Design 3 设计，界面灵感来自 [Seal](https://github.com/JunkFood02/Seal)。
+
+### 功能特性
+
+- Material Design 3 界面与深色模式
+- EPG 电子节目指南和画中画
+- 分辨率切换，支持 30 多种语言
+- 持久化 IPTV 频道库，支持分类、别名、同步和收藏
+- 自适应码率、可配置缓冲模式和网络重试
+
+### 免责声明
+
+本软件不提供直播内容或内置订阅源。用户需自行确保所使用的内容源符合法律法规。开发者不对未经授权使用内容源所产生的后果承担责任。
+
+### 许可证
+
+[![GitHub](https://img.shields.io/github/license/kzeng/astronia-plus?style=for-the-badge)](https://github.com/kzeng/astronia-plus/blob/main/LICENSE)
+
+版权所有 © 2026 Astronia。本程序是自由软件，遵循 GNU 通用公共许可证第 3 版或任何后续版本。详情请参阅 [LICENSE](LICENSE)。
