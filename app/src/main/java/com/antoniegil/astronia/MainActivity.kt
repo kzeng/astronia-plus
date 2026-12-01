@@ -172,10 +172,6 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
                             viewModel.startPlayback(url)
                             navController.navigate(Route.PLAYER) { launchSingleTop = true }
                         },
-                        onPlayHistoryItem = { historyItem ->
-                            viewModel.startPlaybackFromHistory(historyItem)
-                            navController.navigate(Route.PLAYER) { launchSingleTop = true }
-                        }
                 )
             }
 

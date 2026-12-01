@@ -12,8 +12,8 @@ import java.util.regex.Pattern
 
 object UpdateUtil {
 
-    private const val OWNER = "antoniegil"
-    private const val REPO = "Astronia"
+    private const val OWNER = "kzeng"
+    private const val REPO = "astronia-plus"
 
     private val client = OkHttpClient()
     private val jsonFormat = Json { ignoreUnknownKeys = true }

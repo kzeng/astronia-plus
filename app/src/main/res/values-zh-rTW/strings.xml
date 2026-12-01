@@ -56,6 +56,8 @@
 
     <string name="history">紀錄</string>
     <string name="delete_history_item">刪除紀錄</string>
+    <string name="clear_play_history">清除播放記錄</string>
+    <string name="clear_play_history_confirmation">確定要刪除所有播放記錄嗎？</string>
     <string name="no_play_history">暫無播放紀錄</string>
     <string name="search">搜尋</string>
     <string name="search_history">搜尋紀錄</string>
@@ -81,7 +83,8 @@
     <string name="network">網路</string>
     <string name="network_desc">代理、播放統計</string>
     <string name="about">關於</string>
-    <string name="about_desc">應用程式資訊與版本</string>
+    <string name="about_desc">Astronia+ 專案資訊與版本</string>
+    <string name="project_attribution">個人興趣專案分支，向原專案 Astronia 致敬。</string>
     
     <string name="playback_behavior">播放行為</string>
     <string name="controls">控制列</string>
@@ -151,7 +154,7 @@
     <string name="player_stats_desc">在播放頁顯示播放統計按鈕</string>
 
     <string name="project_homepage">專案首頁</string>
-    <string name="project_homepage_desc">查看原始碼與專案資訊</string>
+    <string name="project_homepage_desc">查看 Astronia+ 原始碼與專案資訊</string>
     <string name="version_release">版本發布</string>
     <string name="version_release_desc">查看最新版本與更新日誌</string>
     <string name="issue_feedback">GitHub 議題</string>

@@ -60,6 +60,7 @@ fun HistoryPage(
     var selectedItems by remember { mutableStateOf(setOf<String>()) }
     val isSelectionMode = selectedItems.isNotEmpty()
     var showMenu by remember { mutableStateOf(false) }
+    var showClearConfirmation by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var isSearching by remember { mutableStateOf(false) }
 
@@ -152,6 +153,12 @@ fun HistoryPage(
                 actions = {
                     if (!isSelectionMode) {
                         if (historyList.isNotEmpty()) {
+                            IconButton(onClick = { showClearConfirmation = true }) {
+                                Icon(
+                                    Icons.Outlined.DeleteSweep,
+                                    contentDescription = stringResource(R.string.clear_play_history)
+                                )
+                            }
                             IconButton(onClick = {
                                 view.slightHapticFeedback()
                                 isSearching = !isSearching
@@ -246,8 +253,8 @@ fun HistoryPage(
                     IconButton(
                         onClick = {
                             view.slightHapticFeedback()
-                            selectedItems.forEach { url ->
-                                historyList.find { it.url == url }?.let { item ->
+                            selectedItems.forEach { historyKey ->
+                                historyList.find { it.historySelectionKey() == historyKey }?.let { item ->
                                     HistoryManager.deleteHistoryItem(context, item)
                                 }
                             }
@@ -297,7 +304,7 @@ fun HistoryPage(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(filteredHistoryList, key = { it.url }) { item ->
+                    items(filteredHistoryList, key = { it.historySelectionKey() }) { item ->
                         SwipeableCard(
                             onDelete = {
                                 scope.launch {
@@ -311,10 +318,11 @@ fun HistoryPage(
                             },
                             onClick = {
                                 if (isSelectionMode) {
-                                    selectedItems = if (selectedItems.contains(item.url)) {
-                                        selectedItems - item.url
+                                    val historyKey = item.historySelectionKey()
+                                    selectedItems = if (selectedItems.contains(historyKey)) {
+                                        selectedItems - historyKey
                                     } else {
-                                        selectedItems + item.url
+                                        selectedItems + historyKey
                                     }
                                 } else {
                                     onPlay(item)
@@ -322,7 +330,7 @@ fun HistoryPage(
                             },
                             onLongClick = {
                                 if (!isSelectionMode) {
-                                    selectedItems = setOf(item.url)
+                                    selectedItems = setOf(item.historySelectionKey())
                                 }
                             },
                             onEdit = if (!isSelectionMode && onEdit != null) {
@@ -335,9 +343,9 @@ fun HistoryPage(
                             leadingIcon = if (isSelectionMode) {
                                 {
                                     Icon(
-                                        imageVector = if (selectedItems.contains(item.url)) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
+                                        imageVector = if (selectedItems.contains(item.historySelectionKey())) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
                                         contentDescription = null,
-                                        tint = if (selectedItems.contains(item.url)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                        tint = if (selectedItems.contains(item.historySelectionKey())) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                         modifier = Modifier.padding(end = 12.dp)
                                     )
                                 }
@@ -355,4 +363,29 @@ fun HistoryPage(
             }
         }
     }
+
+    if (showClearConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirmation = false },
+            title = { Text(stringResource(R.string.clear_play_history)) },
+            text = { Text(stringResource(R.string.clear_play_history_confirmation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    HistoryManager.clearHistory(context)
+                    selectedItems = emptySet()
+                    showClearConfirmation = false
+                }) {
+                    Text(stringResource(R.string.clear))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirmation = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
 }
+
+private fun HistoryItem.historySelectionKey(): String =
+    "$url\u0000${lastChannelUrl.orEmpty()}\u0000${lastChannelId.orEmpty()}"

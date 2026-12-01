@@ -71,6 +71,8 @@
 
     <string name="history">历史</string>
     <string name="delete_history_item">删除历史</string>
+    <string name="clear_play_history">清空播放历史</string>
+    <string name="clear_play_history_confirmation">确定删除全部播放历史吗？</string>
     <string name="no_play_history">暂无播放历史</string>
     <string name="search">搜索</string>
     <string name="search_history">搜索历史</string>
@@ -96,7 +98,8 @@
     <string name="network">网络</string>
     <string name="network_desc">代理、播放统计</string>
     <string name="about">关于</string>
-    <string name="about_desc">应用信息和版本</string>
+    <string name="about_desc">Astronia+ 项目信息和版本</string>
+    <string name="project_attribution">个人兴趣爱好分支，致敬原项目 Astronia。</string>
     
     <string name="playback_behavior">播放行为</string>
     <string name="controls">控制栏</string>
@@ -166,7 +169,7 @@
     <string name="player_stats_desc">在播放页显示播放统计按钮</string>
 
     <string name="project_homepage">项目主页</string>
-    <string name="project_homepage_desc">查看源代码和项目信息</string>
+    <string name="project_homepage_desc">查看 Astronia+ 源代码和项目信息</string>
     <string name="version_release">版本发布</string>
     <string name="version_release_desc">查看最新版本和更新日志</string>
     <string name="issue_feedback">Github 议题</string>

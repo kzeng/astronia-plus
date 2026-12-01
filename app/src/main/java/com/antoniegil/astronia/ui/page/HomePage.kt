@@ -14,12 +14,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
@@ -28,12 +25,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.antoniegil.astronia.R
 import com.antoniegil.astronia.ui.common.HapticFeedback.slightHapticFeedback
-import com.antoniegil.astronia.ui.component.SwipeableCard
 import com.antoniegil.astronia.util.helper.ErrorHandler
-import com.antoniegil.astronia.util.manager.HistoryItem
-import com.antoniegil.astronia.util.manager.HistoryManager
-import com.antoniegil.astronia.util.common.formatDateTime
-import kotlinx.coroutines.launch
+
+private const val DEFAULT_LIVE_SOURCE = "https://iptv-org.github.io/iptv/index.m3u"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,17 +35,12 @@ fun HomePage(
     onNavigateToSettings: () -> Unit = {},
     onNavigateToHistory: () -> Unit = {},
     onNavigateToChannelLibrary: () -> Unit = {},
-    onPlayUrl: (String) -> Unit = {},
-    onPlayHistoryItem: (HistoryItem) -> Unit = {}
+    onPlayUrl: (String) -> Unit = {}
 ) {
-    var url by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf(DEFAULT_LIVE_SOURCE) }
     var isLoading by remember { mutableStateOf(false) }
-    val clipboard = LocalClipboard.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val snackbarHostState = remember { SnackbarHostState() }
-    val resources = androidx.compose.ui.platform.LocalResources.current
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -109,45 +98,6 @@ fun HomePage(
                     }
                 )
             },
-            floatingActionButton = {
-                Column(
-                    modifier = Modifier.padding(6.dp)
-                ) {
-                    FloatingActionButton(
-                        onClick = {
-                            scope.launch {
-                                val clipEntry = clipboard.getClipEntry()
-                                val clipData = clipEntry?.clipData
-                                if (clipData != null && clipData.itemCount > 0) {
-                                    val text = clipData.getItemAt(0).text?.toString()
-                                    if (!text.isNullOrBlank()) {
-                                        url = text
-                                    }
-                                }
-                            }
-                        },
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(vertical = 12.dp)
-                    ) {
-                        Icon(Icons.Outlined.ContentPaste, stringResource(R.string.paste))
-                    }
-
-                    FloatingActionButton(
-                        onClick = {
-                            if (url.isNotBlank()) {
-                                keyboardController?.hide()
-                                onPlayUrl(url)
-                            }
-                        },
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(vertical = 12.dp)
-                    ) {
-                        Icon(Icons.Outlined.PlayArrow, stringResource(R.string.play))
-                    }
-                }
-            }
         ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -162,7 +112,7 @@ fun HomePage(
                             .padding(top = 12.dp, bottom = 3.dp)
                     ) {
                         Text(
-                            text = "Astronia",
+                            text = "Astronia+",
                             style = MaterialTheme.typography.displaySmall
                         )
                         AnimatedVisibility(visible = isLoading) {
@@ -225,61 +175,9 @@ fun HomePage(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
                     )
 
-                    val historyList by HistoryManager.historyFlow.collectAsState()
-
-                    LaunchedEffect(Unit) {
-                        HistoryManager.getHistory(context)
-                    }
-
-                    if (historyList.take(3).isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            historyList.take(3).forEach { item ->
-                                key(item.url) {
-                                    SwipeableCard(
-                                        onDelete = {
-                                            scope.launch {
-                                                HistoryManager.deleteHistoryItemWithUndo(
-                                                    context,
-                                                    item,
-                                                    snackbarHostState,
-                                                    resources
-                                                )
-                                            }
-                                        },
-                                        onClick = { onPlayHistoryItem(item) },
-                                        name = item.name,
-                                        logoUrl = item.logoUrl,
-                                        url = item.url,
-                                        tags = listOf("${stringResource(R.string.last_played)}: ${item.timestamp.formatDateTime()}"),
-                                        trailingIcon = {
-                                            Box(modifier = Modifier.padding(end = 12.dp)) {
-                                                Icon(
-                                                    imageVector = Icons.Default.PlayArrow,
-                                                    contentDescription = stringResource(R.string.play),
-                                                    tint = MaterialTheme.colorScheme.outline
-                                                )
-                                            }
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
                     Spacer(modifier = Modifier.height(160.dp))
                 }
             }
         }
-        
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(bottom = 16.dp)
-                .imePadding()
-        )
     }
 }

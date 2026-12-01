@@ -73,6 +73,8 @@
 
     <string name="history">History</string>
     <string name="delete_history_item">Delete History Item</string>
+    <string name="clear_play_history">Clear play history</string>
+    <string name="clear_play_history_confirmation">Delete all saved playback history?</string>
     <string name="no_play_history">No play history</string>
     <string name="search">Search</string>
     <string name="search_history">Search history</string>
@@ -99,7 +101,8 @@
     <string name="network">Network</string>
     <string name="network_desc">Proxy, player stats</string>
     <string name="about">About</string>
-    <string name="about_desc">App info and version</string>
+    <string name="about_desc">Astronia+ info, project and version</string>
+    <string name="project_attribution">A personal hobby fork paying tribute to Astronia.</string>
     
     <string name="playback_behavior">Playback Behavior</string>
     <string name="controls">Controls</string>
@@ -170,7 +173,7 @@
     <string name="player_stats_desc">Display stats button on player page</string>
 
     <string name="project_homepage">Project Homepage</string>
-    <string name="project_homepage_desc">View source code and project info</string>
+    <string name="project_homepage_desc">Astronia+ source code and project information</string>
     <string name="version_release">Version Release</string>
     <string name="version_release_desc">View latest version and changelog</string>
     <string name="issue_feedback">Github Issues</string>

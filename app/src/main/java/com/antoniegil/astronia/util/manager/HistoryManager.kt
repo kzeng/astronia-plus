@@ -24,6 +24,10 @@ object HistoryManager {
     fun deleteHistoryItem(context: Context, item: HistoryItem) {
         SettingsManager.getInstance(context).deleteHistoryItem(item)
     }
+
+    fun clearHistory(context: Context) {
+        SettingsManager.getInstance(context).clearHistory()
+    }
     
     suspend fun deleteHistoryItemWithUndo(
         context: Context,

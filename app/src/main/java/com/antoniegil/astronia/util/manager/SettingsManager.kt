@@ -261,7 +261,7 @@ internal class PreferenceManagerImpl(context: Context) {
     
     private fun loadHistory(): List<HistoryItem> {
         val jsonString = historyPrefs.getString(KEY_HISTORY, "[]") ?: "[]"
-        return parseHistoryJson(jsonString)
+        return parseHistoryJson(jsonString).sortedByDescending { it.timestamp }.take(PlayerConstants.MAX_HISTORY_SIZE)
     }
     
     fun getHistory(): List<HistoryItem> = _historyFlow.value
@@ -273,7 +273,7 @@ internal class PreferenceManagerImpl(context: Context) {
         
         while (iterator.hasNext()) {
             val item = iterator.next()
-            if (item.url == url) {
+            if (item.url == url && item.lastChannelUrl == lastChannelUrl && item.lastChannelId == lastChannelId) {
                 existingItem = item
                 iterator.remove()
                 break
@@ -291,9 +291,7 @@ internal class PreferenceManagerImpl(context: Context) {
         
         currentList.add(0, newItem)
         
-        if (currentList.size > PlayerConstants.MAX_HISTORY_SIZE) {
-            currentList.removeAt(currentList.size - 1)
-        }
+        while (currentList.size > PlayerConstants.MAX_HISTORY_SIZE) currentList.removeAt(currentList.lastIndex)
 
         _historyFlow.value = currentList
         saveHistory(currentList)
@@ -305,15 +303,22 @@ internal class PreferenceManagerImpl(context: Context) {
     }
 
     fun restoreHistoryList(list: List<HistoryItem>) {
-        _historyFlow.value = list.sortedByDescending { it.timestamp }
+        _historyFlow.value = list.sortedByDescending { it.timestamp }.take(PlayerConstants.MAX_HISTORY_SIZE)
         saveHistory(_historyFlow.value)
     }
     
     fun deleteHistoryItem(item: HistoryItem) {
         val currentList = _historyFlow.value.toMutableList()
-        currentList.removeAll { it.url == item.url }
+        currentList.removeAll {
+            it.url == item.url && it.lastChannelUrl == item.lastChannelUrl && it.lastChannelId == item.lastChannelId
+        }
         _historyFlow.value = currentList
         saveHistory(currentList)
+    }
+
+    fun clearHistory() {
+        _historyFlow.value = emptyList()
+        saveHistory(emptyList())
     }
     
     companion object {

@@ -33,7 +33,7 @@ fun UpdateDialog(
         onDismissRequest = onDismissRequest,
         title = latestRelease.name.toString(),
         onConfirmUpdate = {
-            uriHandler.openUri(latestRelease.htmlUrl ?: "https://github.com/antoniegil/Astronia/releases/latest")
+            uriHandler.openUri(latestRelease.htmlUrl ?: "https://github.com/kzeng/astronia-plus/releases/latest")
             onDismissRequest()
         },
         releaseNote = latestRelease.body.toString()

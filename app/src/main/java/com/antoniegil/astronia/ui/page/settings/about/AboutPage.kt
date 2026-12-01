@@ -22,9 +22,9 @@ import com.antoniegil.astronia.ui.component.PreferenceItemLarge
 import com.antoniegil.astronia.ui.component.PreferenceSwitchWithDivider
 import com.antoniegil.astronia.util.manager.SettingsManager
 
-private const val repoUrl = "https://github.com/antoniegil/astronia"
-private const val releaseUrl = "https://github.com/antoniegil/astronia/releases"
-private const val issueUrl = "https://github.com/antoniegil/astronia/issues"
+private const val repoUrl = "https://github.com/kzeng/astronia-plus"
+private const val releaseUrl = "$repoUrl/releases"
+private const val issueUrl = "$repoUrl/issues"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +47,7 @@ fun AboutPage(
     val buildTypeString = stringResource(R.string.build_type)
     val debugBuildString = stringResource(R.string.debug_build)
     val releaseBuildString = stringResource(R.string.release_build)
+    val projectAttribution = stringResource(R.string.project_attribution)
     
     val versionName = remember {
         try {
@@ -72,9 +73,10 @@ fun AboutPage(
     
     val buildType = remember { if (BuildConfig.DEBUG) debugBuildString else releaseBuildString }
     
-    val info = remember(versionName, versionCode, buildType) {
+    val info = remember(versionName, versionCode, buildType, projectAttribution) {
         buildString {
-            appendLine("Astronia")
+            appendLine("Astronia+")
+            appendLine(projectAttribution)
             appendLine("$versionString: $versionName ($versionCode)")
             appendLine("$packageNameString: ${context.packageName}")
             appendLine("$buildTypeString: $buildType")
