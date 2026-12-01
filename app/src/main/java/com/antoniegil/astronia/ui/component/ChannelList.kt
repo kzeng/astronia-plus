@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -15,11 +14,12 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,6 +28,7 @@ import com.antoniegil.astronia.R
 import com.antoniegil.astronia.ui.common.HapticFeedback.slightHapticFeedback
 import com.antoniegil.astronia.util.parser.M3U8Channel
 import com.antoniegil.astronia.util.manager.SettingsManager
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 @Composable
@@ -48,6 +49,7 @@ fun ChannelListSection(
     var searchQuery by remember { mutableStateOf("") }
     var isSearching by remember { mutableStateOf(false) }
     var selectedGroup by remember { mutableStateOf("") }
+    var groupMenuExpanded by remember { mutableStateOf(false) }
     
     val groupSet = remember(channels) {
         channels.flatMap { it.group.split(";").map { tag -> tag.trim() } }
@@ -63,9 +65,10 @@ fun ChannelListSection(
                 channel.group.split(";").any { it.trim() == selectedGroup }
             }
         }
-        if (searchQuery.isNotEmpty()) {
+        val normalizedQuery = searchQuery.trim()
+        if (normalizedQuery.isNotEmpty()) {
             result = result.filter { channel ->
-                channel.name.contains(searchQuery, ignoreCase = true)
+                channel.name.contains(normalizedQuery, ignoreCase = true)
             }
         }
         result
@@ -78,6 +81,10 @@ fun ChannelListSection(
                 listState.animateScrollToItem(currentIndex)
             }
         }
+    }
+
+    LaunchedEffect(searchQuery, selectedGroup) {
+        listState.scrollToItem(0)
     }
     
     Column(modifier = modifier) {
@@ -103,7 +110,7 @@ fun ChannelListSection(
                             onClick = {
                                 view.slightHapticFeedback()
                                 isSearching = !isSearching
-                                if (!isSearching) searchQuery = ""
+                            if (!isSearching) searchQuery = ""
                             },
                             modifier = Modifier.size(40.dp)
                         ) {
@@ -153,41 +160,51 @@ fun ChannelListSection(
 
             if (groupSet.size > 1) {
                 Spacer(modifier = Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .clipToBounds()
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    LazyRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        item {
-                            FilterChip(
-                                selected = selectedGroup.isEmpty(),
+                    Box {
+                        FilterChip(
+                            selected = selectedGroup.isNotEmpty(),
+                            onClick = { groupMenuExpanded = true },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        R.string.category_filter,
+                                        if (selectedGroup.isEmpty()) stringResource(R.string.all) else localizedCategoryLabel(selectedGroup)
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null) }
+                        )
+                        DropdownMenu(
+                            expanded = groupMenuExpanded,
+                            onDismissRequest = { groupMenuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.all)) },
+                                leadingIcon = if (selectedGroup.isEmpty()) ({ Icon(Icons.Outlined.Check, contentDescription = null) }) else null,
                                 onClick = {
                                     view.slightHapticFeedback()
                                     selectedGroup = ""
-                                    scope.launch {
-                                        val currentIndex = channels.indexOfFirst { it.url == currentChannelUrl }
-                                        if (currentIndex >= 0) {
-                                            listState.animateScrollToItem(currentIndex)
-                                        }
+                                    groupMenuExpanded = false
+                                }
+                            )
+                            groupSet.forEach { group ->
+                                DropdownMenuItem(
+                                    text = { Text(localizedCategoryLabel(group), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    leadingIcon = if (selectedGroup == group) ({ Icon(Icons.Outlined.Check, contentDescription = null) }) else null,
+                                    onClick = {
+                                        view.slightHapticFeedback()
+                                        selectedGroup = group
+                                        groupMenuExpanded = false
+                                        scope.launch { listState.scrollToItem(0) }
                                     }
-                                },
-                                label = { Text(stringResource(R.string.all)) }
-                            )
-                        }
-                        items(groupSet.toList()) { group ->
-                            FilterChip(
-                                selected = selectedGroup == group,
-                                onClick = {
-                                    view.slightHapticFeedback()
-                                    selectedGroup = group
-                                },
-                                label = { Text(group) }
-                            )
+                                )
+                            }
                         }
                     }
                 }
@@ -249,6 +266,41 @@ fun ChannelListSection(
             )
         }
     }
+}
+
+@Composable
+private fun localizedCategoryLabel(category: String): String = when (category.trim().lowercase(Locale.ROOT)) {
+    "animation" -> stringResource(R.string.category_animation)
+    "auto" -> stringResource(R.string.category_auto)
+    "business" -> stringResource(R.string.category_business)
+    "classic" -> stringResource(R.string.category_classic)
+    "comedy" -> stringResource(R.string.category_comedy)
+    "cooking" -> stringResource(R.string.category_cooking)
+    "culture" -> stringResource(R.string.category_culture)
+    "documentary" -> stringResource(R.string.category_documentary)
+    "education" -> stringResource(R.string.category_education)
+    "entertainment" -> stringResource(R.string.category_entertainment)
+    "family" -> stringResource(R.string.category_family)
+    "general" -> stringResource(R.string.category_general)
+    "interactive" -> stringResource(R.string.category_interactive)
+    "kids" -> stringResource(R.string.category_kids)
+    "legislative" -> stringResource(R.string.category_legislative)
+    "lifestyle" -> stringResource(R.string.category_lifestyle)
+    "movies" -> stringResource(R.string.category_movies)
+    "music" -> stringResource(R.string.category_music)
+    "news" -> stringResource(R.string.category_news)
+    "outdoor" -> stringResource(R.string.category_outdoor)
+    "public" -> stringResource(R.string.category_public)
+    "relax" -> stringResource(R.string.category_relax)
+    "religious" -> stringResource(R.string.category_religious)
+    "science" -> stringResource(R.string.category_science)
+    "series" -> stringResource(R.string.category_series)
+    "shop" -> stringResource(R.string.category_shop)
+    "sports" -> stringResource(R.string.category_sports)
+    "travel" -> stringResource(R.string.category_travel)
+    "undefined" -> stringResource(R.string.category_undefined)
+    "weather" -> stringResource(R.string.category_weather)
+    else -> category
 }
 
 @Composable

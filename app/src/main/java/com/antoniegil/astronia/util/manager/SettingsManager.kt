@@ -60,6 +60,9 @@ object SettingsManager {
     
     fun getQualityPreference(context: Context): Int = getInstance(context).getQualityPreference()
     fun setQualityPreference(context: Context, value: Int) = getInstance(context).setQualityPreference(value)
+
+    fun getPlaybackBufferMode(context: Context): Int = getInstance(context).getPlaybackBufferMode()
+    fun setPlaybackBufferMode(context: Context, value: Int) = getInstance(context).setPlaybackBufferMode(value)
     
     fun getThemeMode(context: Context): Int = getInstance(context).getThemeMode()
     fun setThemeMode(context: Context, value: Int) = getInstance(context).setThemeMode(value)
@@ -194,6 +197,9 @@ internal class PreferenceManagerImpl(context: Context) {
     
     fun getQualityPreference(): Int = getInt(KEY_QUALITY_PREFERENCE, 0)
     fun setQualityPreference(value: Int) = putInt(KEY_QUALITY_PREFERENCE, value)
+
+    fun getPlaybackBufferMode(): Int = getInt(KEY_PLAYBACK_BUFFER_MODE, 1).coerceIn(0, 2)
+    fun setPlaybackBufferMode(value: Int) = putInt(KEY_PLAYBACK_BUFFER_MODE, value.coerceIn(0, 2))
     
     fun getThemeMode(): Int = getInt(KEY_THEME_MODE, 0)
     fun setThemeMode(value: Int) = updateThemeSettings { it.copy(themeMode = value) }
@@ -333,6 +339,7 @@ internal class PreferenceManagerImpl(context: Context) {
         private const val KEY_DECODER_TYPE = "decoder_type"
         private const val KEY_MIRROR_FLIP = "mirror_flip"
         private const val KEY_QUALITY_PREFERENCE = "quality_preference"
+        private const val KEY_PLAYBACK_BUFFER_MODE = "playback_buffer_mode"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_LANGUAGE_TAG = "language_tag"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"

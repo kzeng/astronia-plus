@@ -88,6 +88,17 @@
     <string name="playlist">播放列表</string>
     <string name="channel_count">频道列表 (%d)</string>
     <string name="search_channels">搜索频道</string>
+    <string name="playback_buffer_mode">播放缓冲模式</string>
+    <string name="buffer_mode_smooth">流畅播放</string>
+    <string name="buffer_mode_balanced">均衡</string>
+    <string name="buffer_mode_low_latency">低延迟</string>
+    <string name="buffer_mode_smooth_desc">使用较大的缓冲区减少播放中断。</string>
+    <string name="buffer_mode_balanced_desc">平衡启动速度和播放稳定性。</string>
+    <string name="buffer_mode_low_latency_desc">降低直播延迟，但需要稳定的网络。</string>
+    <string name="reconnecting">正在重新连接直播源…</string>
+    <string name="reconnecting_attempt">正在重连（第 %1$d/%2$d 次）…</string>
+    <string name="retry_now">立即重试</string>
+    <string name="reconnect_failed">自动重连失败。</string>
     <string name="quality">画质</string>
     <string name="auto">自动</string>
     <string name="bitrate">比特率</string>
@@ -158,7 +169,7 @@
     <string name="aspect_ratio_fill">填充</string>
     <string name="aspect_ratio_original">原始</string>
     <string name="quality_preference">画质偏好</string>
-    <string name="quality_preference_default">默认（最高）</string>
+    <string name="quality_preference_default">自适应</string>
     <string name="quality_preference_saver">流量节省</string>
     <string name="mirror_flip">镜像翻转</string>
     <string name="mirror_flip_desc">水平翻转视频画面</string>

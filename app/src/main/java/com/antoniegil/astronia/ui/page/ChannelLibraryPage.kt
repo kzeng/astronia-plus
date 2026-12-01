@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material3.AlertDialog
@@ -65,6 +67,7 @@ import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.antoniegil.astronia.R
 import com.antoniegil.astronia.ui.component.BrandMark
+import com.antoniegil.astronia.ui.component.SearchBar
 import com.antoniegil.astronia.util.manager.ChannelLibraryManager
 import com.antoniegil.astronia.util.manager.ManagedChannel
 import kotlinx.coroutines.launch
@@ -88,6 +91,7 @@ fun ChannelLibraryPage(
         mutableStateOf(state.source.ifBlank { DEFAULT_PLAYLIST })
     }
     var search by remember { mutableStateOf("") }
+    var isSearching by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("") }
     var categoryMenuExpanded by remember { mutableStateOf(false) }
     var editingChannel by remember { mutableStateOf<ManagedChannel?>(null) }
@@ -189,13 +193,33 @@ fun ChannelLibraryPage(
                     modifier = Modifier.padding(vertical = 4.dp)
                 )
             }
-            OutlinedTextField(
-                value = search,
-                onValueChange = { search = it },
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                label = { Text(stringResource(R.string.search_channels)) },
-                singleLine = true
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(40.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.channel_count, visibleChannels.size),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                IconButton(
+                    onClick = {
+                        isSearching = !isSearching
+                        if (!isSearching) search = ""
+                    },
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.search))
+                }
+            }
+            AnimatedVisibility(visible = isSearching) {
+                SearchBar(
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    text = search,
+                    placeholderText = stringResource(R.string.search_channels),
+                    onValueChange = { search = it }
+                )
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box {
                     FilterChip(

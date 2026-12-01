@@ -29,10 +29,12 @@ fun VideoSettingsPage(onNavigateBack: () -> Unit) {
     var aspectRatio by remember { mutableIntStateOf(SettingsManager.getAspectRatio(context)) }
     var mirrorFlip by remember { mutableStateOf(SettingsManager.getMirrorFlip(context)) }
     var qualityPreference by remember { mutableIntStateOf(SettingsManager.getQualityPreference(context)) }
+    var playbackBufferMode by remember { mutableIntStateOf(SettingsManager.getPlaybackBufferMode(context)) }
     
     var showAspectRatioDialog by remember { mutableStateOf(false) }
     var showQualityPreferenceDialog by remember { mutableStateOf(false) }
     var showDecoderTypeDialog by remember { mutableStateOf(false) }
+    var showBufferModeDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -77,6 +79,19 @@ fun VideoSettingsPage(onNavigateBack: () -> Unit) {
                     },
                     icon = Icons.Outlined.HighQuality,
                     onClick = { showQualityPreferenceDialog = true }
+                )
+            }
+
+            item {
+                PreferenceItem(
+                    title = stringResource(R.string.playback_buffer_mode),
+                    description = when (playbackBufferMode) {
+                        0 -> stringResource(R.string.buffer_mode_smooth_desc)
+                        2 -> stringResource(R.string.buffer_mode_low_latency_desc)
+                        else -> stringResource(R.string.buffer_mode_balanced_desc)
+                    },
+                    icon = Icons.Outlined.NetworkCheck,
+                    onClick = { showBufferModeDialog = true }
                 )
             }
             
@@ -141,6 +156,23 @@ fun VideoSettingsPage(onNavigateBack: () -> Unit) {
             onSelect = { value ->
                 qualityPreference = value
                 SettingsManager.setQualityPreference(context, value)
+            }
+        )
+    }
+
+    if (showBufferModeDialog) {
+        RadioButtonDialog(
+            title = stringResource(R.string.playback_buffer_mode),
+            options = listOf(
+                0 to stringResource(R.string.buffer_mode_smooth),
+                1 to stringResource(R.string.buffer_mode_balanced),
+                2 to stringResource(R.string.buffer_mode_low_latency)
+            ),
+            selectedValue = playbackBufferMode,
+            onDismiss = { showBufferModeDialog = false },
+            onSelect = { value ->
+                playbackBufferMode = value
+                SettingsManager.setPlaybackBufferMode(context, value)
             }
         )
     }

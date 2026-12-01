@@ -29,6 +29,8 @@ internal object PlayerFactory {
         urlUpgradeListener: AnalyticsListener,
         latencyMonitor: AnalyticsListener,
         combinedListener: androidx.media3.common.Player.Listener,
+        bufferMode: Int,
+        qualityPreference: Int,
         licenseType: String? = null,
         licenseKey: String? = null,
         userAgent: String? = null
@@ -45,7 +47,8 @@ internal object PlayerFactory {
         val trackSelector = DefaultTrackSelector(context).apply {
             setParameters(
                 buildUponParameters()
-                    .setForceHighestSupportedBitrate(true)
+                    .setForceHighestSupportedBitrate(false)
+                    .setMaxVideoBitrate(if (qualityPreference == 1) 2_500_000 else Int.MAX_VALUE)
                     .setTunnelingEnabled(hardwareAcceleration && tunnelingSupported)
             )
         }
@@ -114,7 +117,28 @@ internal object PlayerFactory {
         return ExoPlayer.Builder(context)
             .setRenderersFactory(renderersFactory)
             .setLoadControl(DefaultLoadControl.Builder()
-                .setBufferDurationsMs(3000, 15000, 2000, 2000)
+                .setBufferDurationsMs(
+                    when (bufferMode) {
+                        0 -> 5000
+                        2 -> 1000
+                        else -> 3000
+                    },
+                    when (bufferMode) {
+                        0 -> 30000
+                        2 -> 8000
+                        else -> 15000
+                    },
+                    when (bufferMode) {
+                        0 -> 4000
+                        2 -> 1000
+                        else -> 2000
+                    },
+                    when (bufferMode) {
+                        0 -> 7000
+                        2 -> 1500
+                        else -> 2500
+                    }
+                )
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build())
             .setTrackSelector(trackSelector)

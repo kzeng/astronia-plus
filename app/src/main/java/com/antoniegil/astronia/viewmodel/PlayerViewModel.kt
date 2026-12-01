@@ -27,6 +27,9 @@ import kotlinx.coroutines.launch
 data class PlayerUiState(
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
+    val isReconnecting: Boolean = false,
+    val reconnectAttempt: Int = 0,
+    val canRetryManually: Boolean = false,
     val currentPosition: Long = 0L,
     val bufferedPosition: Long = 0L,
     val duration: Long = 0L,
@@ -75,7 +78,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private var lastSurface: Surface? = null
     private var isBackgroundRetained = false
     private var orientationHelper: OrientationHelper? = null
-    private var lastAppliedQualityId: String? = null
     
     init {
         loadPreferences()
@@ -93,7 +95,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     
     fun refreshPreferences() {
         loadPreferences()
-        lastAppliedQualityId = null
     }
     
     fun loadChannels(url: String, initialChannelUrl: String?, initialChannelId: String?, initialVideoTitle: String?) {
@@ -294,7 +295,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         val wasPlaying = _uiState.value.isPlaying
-        lastAppliedQualityId = null
         _uiState.value = _uiState.value.copy(
             currentChannelUrl = channel.url,
             currentChannelId = channel.id,
@@ -345,6 +345,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             onPlaybackStateChanged = { playing, position, buffered, dur ->
                 updatePlaybackState(playing, position, buffered, dur)
             }
+            onReconnectStateChangedListener = { reconnecting, attempt, canRetry ->
+                _uiState.value = _uiState.value.copy(
+                    isReconnecting = reconnecting,
+                    reconnectAttempt = attempt,
+                    canRetryManually = canRetry
+                )
+            }
             onErrorListener = { errorMsg, _ ->
                 viewModelScope.launch(Dispatchers.Main) {
                     android.widget.Toast.makeText(
@@ -357,24 +364,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             onTracksChangedListener = { tracks ->
                 exoPlayer?.let { exo ->
                     val (qualities, selected) = QualityManager.parseQualities(tracks, exo.trackSelectionParameters)
-                    
-                    val finalQuality = if (selected == null && qualities.isNotEmpty()) {
-                        val qualityPref = repository.getQualityPreference()
-                        val autoSelected = QualityManager.selectQualityByPreference(qualities, qualityPref)
-                        if (autoSelected != null) {
-                            QualityManager.setQuality(exo, autoSelected)
-                            lastAppliedQualityId = autoSelected.id
-                            autoSelected
-                        } else {
-                            null
-                        }
-                    } else {
-                        selected
-                    }
-                    
                     _uiState.value = _uiState.value.copy(
                         availableQualities = qualities,
-                        currentQuality = finalQuality
+                        currentQuality = selected
                     )
                 }
             }
@@ -426,6 +418,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         player?.let { p ->
             QualityManager.setQuality(p.exoPlayer, quality)
         }
+    }
+
+    fun retryPlaybackNow() {
+        (localPlayer ?: globalPlayer)?.retryNow()
+        _uiState.value = _uiState.value.copy(isReconnecting = true, reconnectAttempt = 0, canRetryManually = false)
     }
     
     fun getQualityPreference(): Int = repository.getQualityPreference()
