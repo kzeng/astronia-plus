@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources> 
+    <string name="channel_library">频道库</string>
+    <string name="playlist_source">播放列表网址或文件</string>
+    <string name="sync_playlist">同步</string>
+    <string name="import_m3u">导入 M3U</string>
+    <string name="playlist_sync_status">%1$d 个频道 · 同步于 %2$s</string>
+    <string name="all_channels">全部</string>
+    <string name="favorites">收藏</string>
+    <string name="channel_library_empty">添加播放列表网址或导入 M3U 文件以建立频道库。</string>
+    <string name="no_channels_found">没有匹配的频道。</string>
+    <string name="edit_channel">编辑频道</string>
+    <string name="channel_alias">别名</string>
+    <string name="custom_category">自定义分类</string>
+    <string name="custom_category_hint">多个分类请用分号分隔。</string>
+    <string name="remove_favorite">取消收藏</string>
+    <string name="add_favorite">加入收藏</string>
     <string name="copy">复制</string>
     <string name="paste">粘贴</string>
     <string name="clear">清除</string>

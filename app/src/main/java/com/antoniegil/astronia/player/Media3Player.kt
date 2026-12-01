@@ -88,6 +88,10 @@ class Media3Player(private val context: Context) {
     fun setDataSource(url: String, licenseType: String? = null, licenseKey: String? = null) {
         val cleanedUrl = KodiUrlParser.cleanUrl(url)
         val userAgent = KodiUrlParser.extractUserAgent(url)
+
+        val needsRecreate = (licenseType != currentLicenseType) ||
+                (licenseKey != currentLicenseKey) ||
+                (userAgent != currentUserAgent)
         
         initialM3uUrl = cleanedUrl
         currentLicenseType = licenseType
@@ -103,10 +107,6 @@ class Media3Player(private val context: Context) {
         
         val currentSurface = surface
         val isRtmp = cleanedUrl.startsWith("rtmp", ignoreCase = true)
-        
-        val needsRecreate = (licenseType != null && licenseType != currentLicenseType) ||
-                            (licenseKey != null && licenseKey != currentLicenseKey) ||
-                            (userAgent != null && userAgent != currentUserAgent)
         
         if (needsRecreate && exoPlayer != null) {
             val currentPos = exoPlayer?.currentPosition ?: 0L

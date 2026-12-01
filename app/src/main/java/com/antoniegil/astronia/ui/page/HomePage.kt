@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 fun HomePage(
     onNavigateToSettings: () -> Unit = {},
     onNavigateToHistory: () -> Unit = {},
+    onNavigateToChannelLibrary: () -> Unit = {},
     onPlayUrl: (String) -> Unit = {},
     onPlayHistoryItem: (HistoryItem) -> Unit = {}
 ) {
@@ -87,6 +88,15 @@ fun HomePage(
                         }
                     },
                     actions = {
+                        IconButton(onClick = {
+                            view.slightHapticFeedback()
+                            onNavigateToChannelLibrary()
+                        }) {
+                            Icon(
+                                imageVector = Icons.Outlined.VideoLibrary,
+                                contentDescription = stringResource(R.string.channel_library)
+                            )
+                        }
                         IconButton(onClick = {
                             view.slightHapticFeedback()
                             onNavigateToHistory()

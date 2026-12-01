@@ -2,7 +2,7 @@
 
 <img width="" src="fastlane/metadata/android/en-US/images/icon.png"  width=160 height=160  align="center">
 
-# Astronia
+# Astronia+
 
 ### 适用于 Android 的 M3U8 播放器
 
@@ -14,7 +14,7 @@
 
 </div>
 
-Astronia 是一款轻量级现代化的安卓 M3U8 视频播放器，采用 Material Design 3 设计。它提供简洁直观的界面，随时随地观看IPTV直播。UI 设计灵感来自 [Seal](https://github.com/JunkFood02/Seal)。
+Astronia+ 是基于 [Astronia](https://github.com/antoniegil/Astronia) 的个人兴趣 fork，致敬原项目并在其基础上继续探索。它是一款轻量级现代化的安卓 M3U8 视频播放器，采用 Material Design 3 设计。UI 设计灵感来自 [Seal](https://github.com/JunkFood02/Seal)。
 
 ## 📱 屏幕截图
 

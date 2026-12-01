@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Astronia</string>
+    <string name="app_name" translatable="false">Astronia+</string>
+    <string name="channel_library">Channel library</string>
+    <string name="playlist_source">Playlist URL or file</string>
+    <string name="sync_playlist">Sync</string>
+    <string name="import_m3u">Import M3U</string>
+    <string name="playlist_sync_status">%1$d channels · synced %2$s</string>
+    <string name="all_channels">All</string>
+    <string name="favorites">Favorites</string>
+    <string name="channel_library_empty">Add a playlist URL or import an M3U file to build your channel library.</string>
+    <string name="no_channels_found">No matching channels.</string>
+    <string name="edit_channel">Edit channel</string>
+    <string name="channel_alias">Alias</string>
+    <string name="custom_category">Custom category</string>
+    <string name="custom_category_hint">Separate multiple categories with semicolons.</string>
+    <string name="remove_favorite">Remove from favorites</string>
+    <string name="add_favorite">Add to favorites</string>
     
     <string name="copy">Copy</string>
     <string name="paste">Paste</string>

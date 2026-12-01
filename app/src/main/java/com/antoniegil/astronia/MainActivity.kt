@@ -165,6 +165,9 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
                                 popUpTo(Route.HOME)
                             }
                         },
+                        onNavigateToChannelLibrary = {
+                            navController.navigate(Route.CHANNEL_LIBRARY) { launchSingleTop = true }
+                        },
                         onPlayUrl = { url ->
                             viewModel.startPlayback(url)
                             navController.navigate(Route.PLAYER) { launchSingleTop = true }
@@ -250,6 +253,16 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
                                 }
                             }
                         }
+                )
+            }
+
+            animatedComposable(Route.CHANNEL_LIBRARY) {
+                ChannelLibraryPage(
+                    onBack = onNavigateBack,
+                    onPlay = { playlist, channelUrl, title ->
+                        viewModel.startPlayback(playlist, channelUrl = channelUrl, videoTitle = title)
+                        navController.navigate(Route.PLAYER) { launchSingleTop = true }
+                    }
                 )
             }
 

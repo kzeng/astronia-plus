@@ -20,6 +20,7 @@ object M3UParser {
     private const val M3U_TVG_NAME_MARK = "tvg-name"
     private const val M3U_TVG_LOGO_MARK = "tvg-logo"
     private const val M3U_GROUP_TITLE_MARK = "group-title"
+    private const val M3U_HTTP_USER_AGENT_MARK = "http-user-agent"
     private const val KODI_LICENSE_TYPE = "inputstream.adaptive.license_type"
     private const val KODI_LICENSE_KEY = "inputstream.adaptive.license_key"
     
@@ -42,6 +43,7 @@ object M3UParser {
         
         var currentLine: String
         var infoMatch: MatchResult? = null
+        var vlcUserAgent: String? = null
         val kodiMatches = mutableListOf<MatchResult>()
         
         while (lines.hasNext()) {
@@ -55,6 +57,9 @@ object M3UParser {
                     kodiPropRegex
                         .matchEntire(currentLine.drop(KODI_MARK.length).trim())
                         ?.also { kodiMatches += it }
+                }
+                if (currentLine.startsWith("#EXTVLCOPT:http-user-agent=")) {
+                    vlcUserAgent = currentLine.substringAfter('=').trim().trim('"')
                 }
                 if (lines.hasNext()) {
                     currentLine = lines.next()
@@ -87,12 +92,14 @@ object M3UParser {
                 val tvgName = metadata[M3U_TVG_NAME_MARK].orEmpty()
                 val relationId = tvgId.ifEmpty { tvgName }
                 val finalTitle = title.ifEmpty { "Channel ${channels.size + 1}" }
+                val userAgent = metadata[M3U_HTTP_USER_AGENT_MARK] ?: vlcUserAgent
+                val playbackUrl = if (userAgent.isNullOrBlank()) currentLine else "$currentLine|user-agent=$userAgent"
                 
                 channels.add(
                     M3UChannel(
                         id = "${currentLine.hashCode()}_${channels.size}",
                         name = finalTitle,
-                        url = currentLine,
+                        url = playbackUrl,
                         group = metadata[M3U_GROUP_TITLE_MARK].orEmpty(),
                         logoUrl = metadata[M3U_TVG_LOGO_MARK].orEmpty(),
                         relationId = relationId,
@@ -102,6 +109,7 @@ object M3UParser {
                 )
                 
                 infoMatch = null
+                vlcUserAgent = null
                 kodiMatches.clear()
             }
         }

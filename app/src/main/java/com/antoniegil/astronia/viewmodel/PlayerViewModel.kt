@@ -188,7 +188,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 } ?: channels.firstOrNull()
                 
                 val title = when {
-                    startChannel != null -> startChannel.name
+                    startChannel != null -> initialVideoTitle?.takeIf { it.isNotBlank() } ?: startChannel.name
                     url.startsWith("content") || url.startsWith("file") -> getApplication<Application>().getString(com.antoniegil.astronia.R.string.local_video)
                     else -> getApplication<Application>().getString(com.antoniegil.astronia.R.string.unknown_video)
                 }

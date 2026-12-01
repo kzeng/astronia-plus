@@ -2,7 +2,7 @@
 
 <img width="" src="fastlane/metadata/android/en-US/images/icon.png"  width=160 height=160  align="center">
 
-# Astronia
+# Astronia+
 
 ### M3U8 Player for Android
 
@@ -14,7 +14,7 @@ English
 
 </div>
 
-Astronia is a lightweight and modern M3U8 video player for Android, built with Material Design 3. It provides a clean and intuitive interface for watching IPTV live streams anytime, anywhere. The UI design is inspired by [Seal](https://github.com/JunkFood02/Seal).
+Astronia+ is a personal hobby fork of [Astronia](https://github.com/antoniegil/Astronia), made as a tribute to the original project and a place to explore further ideas. It is a lightweight, modern M3U8 player for Android built with Material Design 3. The UI design is inspired by [Seal](https://github.com/JunkFood02/Seal).
 
 ## 📱 Screenshoots
 
