@@ -53,7 +53,7 @@ internal object PlayerListeners {
                 Player.STATE_BUFFERING -> callbacks.onBuffering(true)
                 Player.STATE_IDLE -> {
                     callbacks.onBuffering(false)
-                    if (state.shouldPlayWhenReady && player?.currentMediaItem != null) player.prepare()
+                    if (state.shouldPlayWhenReady && !state.isWaitingForNetworkRetry && player?.currentMediaItem != null) player.prepare()
                 }
             }
             notifyState(player, callbacks.onStateChanged)
@@ -99,6 +99,7 @@ internal object PlayerListeners {
             val player = getPlayer()
             val httpError = error.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
             val httpCode = httpError?.responseCode ?: 0
+            val retryableHttpStatus = httpCode == 408 || httpCode == 429 || httpCode >= 500
             
             val hasNetworkCause = error.errorCode in listOf(
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
@@ -135,17 +136,21 @@ internal object PlayerListeners {
                     state.context?.cacheDir?.listFiles()?.filter { it.name.startsWith("m3u8_") }?.forEach { it.delete() }
                     callbacks.onReloadOriginal()
                 }
-                hasNetworkCause -> {
-                    state.shouldPlayWhenReady = false
-                    player?.stop()
-                    callbacks.onBuffering(false)
-                    
+                hasNetworkCause || retryableHttpStatus -> {
                     val networkBlockedException = generateSequence(error.cause) { it.cause }
                         .filterIsInstance<UrlInterceptor.NetworkBlockedException>()
                         .firstOrNull()
-                    
-                    val errorMsg = networkBlockedException?.message ?: "Network connection failed"
-                    callbacks.onError(errorMsg, false)
+                    if (networkBlockedException != null) {
+                        state.shouldPlayWhenReady = false
+                        player?.stop()
+                        callbacks.onBuffering(false)
+                        callbacks.onError(networkBlockedException.message ?: "Network connection failed", false)
+                    } else {
+                        state.shouldPlayWhenReady = true
+                        state.isWaitingForNetworkRetry = true
+                        callbacks.onBuffering(true)
+                        callbacks.onRetryNetwork("Network connection failed")
+                    }
                 }
                 isManifestParsingError && !state.hasTriedM3u8Fix -> {
                     state.isFixingM3u8 = true
@@ -213,7 +218,8 @@ internal data class PlayerState(
     var context: Context? = null,
     var hasTriedM3u8Fix: Boolean = false,
     var isFixingM3u8: Boolean = false,
-    var hasTriedSoftwareDecoder: Boolean = false
+    var hasTriedSoftwareDecoder: Boolean = false,
+    var isWaitingForNetworkRetry: Boolean = false
 )
 
 internal data class PlayerCallbacks(
@@ -223,5 +229,6 @@ internal data class PlayerCallbacks(
     val onError: (String, Boolean) -> Unit,
     val onRetryWithFix: () -> Unit = {},
     val onReloadOriginal: () -> Unit = {},
-    val onRetryWithSoftwareDecoder: () -> Unit = {}
+    val onRetryWithSoftwareDecoder: () -> Unit = {},
+    val onRetryNetwork: (String) -> Unit = {}
 )

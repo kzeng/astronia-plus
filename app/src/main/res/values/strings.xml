@@ -90,6 +90,17 @@
     <string name="playlist">Playlist</string>
     <string name="channel_count">Channel List (%d)</string>
     <string name="search_channels">Search channels</string>
+    <string name="playback_buffer_mode">Playback buffer mode</string>
+    <string name="buffer_mode_smooth">Smooth playback</string>
+    <string name="buffer_mode_balanced">Balanced</string>
+    <string name="buffer_mode_low_latency">Low latency</string>
+    <string name="buffer_mode_smooth_desc">Uses a larger buffer to reduce interruptions.</string>
+    <string name="buffer_mode_balanced_desc">Balances startup time and playback stability.</string>
+    <string name="buffer_mode_low_latency_desc">Reduces live delay but needs a stable network.</string>
+    <string name="reconnecting">Reconnecting to stream…</string>
+    <string name="reconnecting_attempt">Reconnecting (%1$d of %2$d)…</string>
+    <string name="retry_now">Retry now</string>
+    <string name="reconnect_failed">Could not reconnect automatically.</string>
     <string name="quality">Quality</string>
     <string name="auto">Auto</string>
     <string name="bitrate">Bitrate</string>
@@ -161,7 +172,7 @@
     <string name="aspect_ratio_fill">Fill</string>
     <string name="aspect_ratio_original">Original</string>
     <string name="quality_preference">Quality Preference</string>
-    <string name="quality_preference_default">Default (Highest)</string>
+    <string name="quality_preference_default">Adaptive</string>
     <string name="quality_preference_saver">Data Saver</string>
     <string name="mirror_flip">Mirror Flip</string>
     <string name="mirror_flip_desc">Flip video horizontally</string>

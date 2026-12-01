@@ -17,13 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.antoniegil.astronia.R
+import com.antoniegil.astronia.player.Media3Player
 import com.antoniegil.astronia.player.PlaybackService
-import com.antoniegil.astronia.player.QualityManager
 import com.antoniegil.astronia.util.common.PlayerConstants
 import com.antoniegil.astronia.ui.component.*
 import com.antoniegil.astronia.ui.theme.LegacyThemeBackground
@@ -105,14 +107,7 @@ private fun PlayerPageContent(
     LaunchedEffect(media3Player, settingsVersion) {
         val decoderType = SettingsManager.getDecoderType(context)
         media3Player.setHardwareAcceleration(decoderType == 0)
-        
-        if (settingsVersion > 0 && uiState.availableQualities.isNotEmpty()) {
-            val qualityPref = viewModel.getQualityPreference()
-            val autoSelected = QualityManager.selectQualityByPreference(uiState.availableQualities, qualityPref)
-            if (autoSelected != null) {
-                viewModel.setVideoQuality(autoSelected)
-            }
-        }
+        media3Player.refreshPlaybackSettings()
     }
     
     val isFullscreen = uiState.isFullscreen
@@ -409,6 +404,38 @@ private fun PlayerPageContent(
                                     },
                                     currentChannelUrl = uiState.currentChannelUrl
                                 )
+                            }
+
+                            if (uiState.isReconnecting || uiState.canRetryManually) {
+                                Surface(
+                                    modifier = Modifier.align(Alignment.Center),
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                                    tonalElevation = 6.dp
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        if (uiState.isReconnecting) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                                        Text(
+                                            text = if (uiState.canRetryManually) {
+                                                stringResource(R.string.reconnect_failed)
+                                            } else if (uiState.reconnectAttempt > 0) {
+                                                stringResource(R.string.reconnecting_attempt, uiState.reconnectAttempt, Media3Player.MAX_NETWORK_RETRIES)
+                                            } else {
+                                                stringResource(R.string.reconnecting)
+                                            },
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                        if (uiState.canRetryManually) {
+                                            Button(onClick = viewModel::retryPlaybackNow) {
+                                                Text(stringResource(R.string.retry_now))
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             
                             val onPlayPauseClick = remember(uiState.isPlaying) {
