@@ -145,6 +145,49 @@ object ChannelLibraryManager {
         persist(context)
     }
 
+    fun isFavorite(channel: M3U8Channel?): Boolean {
+        if (channel == null) return false
+        val channels = _state.value.channels
+        val exactMatch = channels.firstOrNull { it.url == channel.url }
+        if (exactMatch != null) return exactMatch.favorite
+        val key = stableKey(channel)
+        return channels.firstOrNull { it.stableKey == key }?.favorite ?: false
+    }
+
+    suspend fun toggleFavorite(context: Context, channel: M3U8Channel) {
+        load(context)
+        withContext(Dispatchers.IO) {
+            val channels = _state.value.channels
+            val existingIndex = channels.indexOfFirst { it.url == channel.url }
+                .takeIf { it >= 0 }
+                ?: channels.indexOfFirst { it.stableKey == stableKey(channel) }
+
+            if (existingIndex >= 0) {
+                _state.value = _state.value.copy(
+                    channels = channels.mapIndexed { index, managed ->
+                        if (index == existingIndex) managed.copy(favorite = !managed.favorite) else managed
+                    }
+                )
+            } else {
+                _state.value = _state.value.copy(
+                    channels = channels + ManagedChannel(
+                        stableKey = stableKey(channel),
+                        sourceName = channel.name,
+                        url = channel.url,
+                        sourceGroups = channel.group.split(';').map(String::trim).filter(String::isNotEmpty).distinct(),
+                        country = channel.country,
+                        logoUrl = channel.logoUrl,
+                        tvgId = channel.relationId,
+                        licenseType = channel.licenseType,
+                        licenseKey = channel.licenseKey,
+                        favorite = true
+                    )
+                )
+            }
+            persist(context)
+        }
+    }
+
     private suspend fun persist(context: Context) = withContext(Dispatchers.IO) {
         val state = _state.value
         val root = JSONObject().put("source", state.source).put("lastSync", state.lastSync)
@@ -164,8 +207,11 @@ object ChannelLibraryManager {
 
     private fun stableKey(channel: M3U8Channel): String {
         val tvgId = channel.relationId.trim()
-        return if (tvgId.isNotEmpty()) "tvg:${tvgId.lowercase()}" else "url:${channel.url.substringBefore('|').trim()}"
+        return stableKey(tvgId, channel.url)
     }
+
+    private fun stableKey(tvgId: String, url: String): String =
+        if (tvgId.isNotBlank()) "tvg:${tvgId.trim().lowercase()}" else "url:${url.substringBefore('|').trim()}"
 
     private fun ManagedChannel.toJson() = JSONObject().apply {
         put("stableKey", stableKey)

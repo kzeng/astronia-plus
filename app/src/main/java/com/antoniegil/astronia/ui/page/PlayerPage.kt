@@ -11,6 +11,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,6 +32,7 @@ import com.antoniegil.astronia.player.PlaybackService
 import com.antoniegil.astronia.util.common.PlayerConstants
 import com.antoniegil.astronia.ui.component.*
 import com.antoniegil.astronia.ui.theme.LegacyThemeBackground
+import com.antoniegil.astronia.util.manager.ChannelLibraryManager
 import com.antoniegil.astronia.util.manager.SettingsManager
 import com.antoniegil.astronia.viewmodel.PlayerViewModel
 import kotlinx.coroutines.delay
@@ -90,11 +94,17 @@ private fun PlayerPageContent(
     
     val uiState by viewModel.uiState.collectAsState()
     val progressState by viewModel.progressState.collectAsState()
+    val channelLibraryState by ChannelLibraryManager.state.collectAsState()
+    val currentChannel = uiState.channels.find { it.url == uiState.currentChannelUrl }
+    val isCurrentChannelFavorite = remember(channelLibraryState.channels, currentChannel) {
+        ChannelLibraryManager.isFavorite(currentChannel)
+    }
     val watchTimeTracker = viewModel.getWatchTimeTracker()
     
     var settingsVersion by remember { mutableIntStateOf(0) }
     
     LaunchedEffect(Unit) {
+        ChannelLibraryManager.load(context)
         activity?.let { viewModel.initOrientationHelper(it) }
     }
     
@@ -531,11 +541,30 @@ private fun PlayerPageContent(
 
                 if (!isFullscreen && !isInPictureInPictureMode) {
                     if (uiState.videoTitle.isNotEmpty()) {
-                        Text(
-                            text = uiState.videoTitle,
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(16.dp)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = uiState.videoTitle,
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(
+                                onClick = {
+                                    currentChannel?.let { channel ->
+                                        scope.launch { ChannelLibraryManager.toggleFavorite(context, channel) }
+                                    }
+                                },
+                                enabled = currentChannel != null
+                            ) {
+                                Icon(
+                                    imageVector = if (isCurrentChannelFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                                    contentDescription = stringResource(if (isCurrentChannelFavorite) R.string.remove_favorite else R.string.add_favorite),
+                                    tint = if (isCurrentChannelFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
 
                     ChannelListSection(

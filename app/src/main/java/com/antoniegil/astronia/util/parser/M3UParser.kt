@@ -29,6 +29,7 @@ object M3UParser {
     private val infoRegex = """(-?\d+)(.*),(.+)""".toRegex()
     private val metadataRegex = """([\w-_.]+)=\s*(?:"([^"]*)"|(\S+))""".toRegex()
     private val kodiPropRegex = """([^=]+)=(.+)""".toRegex()
+    private val tvgCountrySuffixRegex = """\.([A-Za-z]{2,3})(?:@[^.]*)?$""".toRegex()
     
     fun parse(content: String): Pair<List<M3UChannel>, String?> {
         val channels = mutableListOf<M3UChannel>()
@@ -93,6 +94,8 @@ object M3UParser {
                 val tvgId = metadata[M3U_TVG_ID_MARK].orEmpty()
                 val tvgName = metadata[M3U_TVG_NAME_MARK].orEmpty()
                 val relationId = tvgId.ifEmpty { tvgName }
+                val country = metadata[M3U_TVG_COUNTRY_MARK].orEmpty()
+                    .ifBlank { inferCountryFromTvgId(relationId) }
                 val finalTitle = title.ifEmpty { "Channel ${channels.size + 1}" }
                 val userAgent = metadata[M3U_HTTP_USER_AGENT_MARK] ?: vlcUserAgent
                 val playbackUrl = if (userAgent.isNullOrBlank()) currentLine else "$currentLine|user-agent=$userAgent"
@@ -103,7 +106,7 @@ object M3UParser {
                         name = finalTitle,
                         url = playbackUrl,
                         group = metadata[M3U_GROUP_TITLE_MARK].orEmpty(),
-                        country = metadata[M3U_TVG_COUNTRY_MARK].orEmpty(),
+                        country = country,
                         logoUrl = metadata[M3U_TVG_LOGO_MARK].orEmpty(),
                         relationId = relationId,
                         licenseType = kodiMetadata[KODI_LICENSE_TYPE],
@@ -125,5 +128,12 @@ object M3UParser {
         val urlTvgMatch = Regex("""url-tvg\s*=\s*"([^"]+)"""").find(line)
         
         return xTvgUrlMatch?.groupValues?.get(1) ?: urlTvgMatch?.groupValues?.get(1)
+    }
+
+    private fun inferCountryFromTvgId(tvgId: String): String {
+        val suffix = tvgCountrySuffixRegex.find(tvgId)?.groupValues?.get(1)
+            ?.uppercase()
+            .orEmpty()
+        return if (suffix == "UK") "GB" else suffix
     }
 }
