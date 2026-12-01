@@ -22,8 +22,8 @@ android {
         applicationId = "com.antoniegil.astronia"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2100
-        versionName = "2.1.0"
+        versionCode = 2110
+        versionName = "2.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -71,7 +71,7 @@ android {
             }
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            resValue("string", "app_name", "Astronia Debug")
+            resValue("string", "app_name", "Astronia Plus")
             manifestPlaceholders["appAuthRedirectScheme"] = "com.antoniegil.astronia.debug"
         }
     }

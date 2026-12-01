@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,10 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -33,6 +34,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -55,16 +58,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.antoniegil.astronia.R
+import com.antoniegil.astronia.ui.component.BrandMark
 import com.antoniegil.astronia.util.manager.ChannelLibraryManager
 import com.antoniegil.astronia.util.manager.ManagedChannel
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 private const val DEFAULT_PLAYLIST = "https://iptv-org.github.io/iptv/index.m3u"
 
@@ -83,6 +89,7 @@ fun ChannelLibraryPage(
     }
     var search by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("") }
+    var categoryMenuExpanded by remember { mutableStateOf(false) }
     var editingChannel by remember { mutableStateOf<ManagedChannel?>(null) }
     var aliasInput by remember { mutableStateOf("") }
     var customCategoryInput by remember { mutableStateOf("") }
@@ -123,16 +130,25 @@ fun ChannelLibraryPage(
             }
             val query = search.trim()
             matchesCategory && (query.isEmpty() || channel.displayName.contains(query, true) ||
-                channel.sourceName.contains(query, true) || channel.url.contains(query, true) ||
-                channel.tvgId.contains(query, true))
+                channel.sourceName.contains(query, true) || channel.tvgId.contains(query, true))
         }
     }
     val lazyState = rememberLazyListState()
 
+    LaunchedEffect(search, selectedCategory) {
+        if (visibleChannels.isNotEmpty()) lazyState.scrollToItem(0)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.channel_library)) },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BrandMark()
+                        Spacer(Modifier.size(8.dp))
+                        Text(stringResource(R.string.channel_library))
+                    }
+                },
                 actions = {
                     IconButton(onClick = onNavigateToHistory) {
                         Icon(Icons.Outlined.Subscriptions, contentDescription = stringResource(R.string.history))
@@ -180,12 +196,54 @@ fun ChannelLibraryPage(
                 label = { Text(stringResource(R.string.search_channels)) },
                 singleLine = true
             )
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = selectedCategory.isEmpty(), onClick = { selectedCategory = "" }, label = { Text(stringResource(R.string.all_channels)) })
-                FilterChip(selected = selectedCategory == "__favorites__", onClick = { selectedCategory = "__favorites__" }, label = { Text(stringResource(R.string.favorites)) })
-                categories.forEach { category ->
-                    FilterChip(selected = selectedCategory == category, onClick = { selectedCategory = category }, label = { Text(category) })
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box {
+                    FilterChip(
+                        selected = selectedCategory.isNotEmpty() && selectedCategory != "__favorites__",
+                        onClick = { categoryMenuExpanded = true },
+                        label = {
+                            val categoryLabel = if (selectedCategory.isEmpty() || selectedCategory == "__favorites__") {
+                                stringResource(R.string.all_channels)
+                            } else {
+                                localizedCategoryLabel(selectedCategory)
+                            }
+                            Text(stringResource(R.string.category_filter, categoryLabel), maxLines = 1)
+                        },
+                        trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null) }
+                    )
+                    DropdownMenu(
+                        expanded = categoryMenuExpanded,
+                        onDismissRequest = { categoryMenuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.all_channels)) },
+                            leadingIcon = if (selectedCategory.isEmpty()) {
+                                { Icon(Icons.Outlined.Check, contentDescription = null) }
+                            } else null,
+                            onClick = {
+                                selectedCategory = ""
+                                categoryMenuExpanded = false
+                            }
+                        )
+                        categories.forEach { category ->
+                            DropdownMenuItem(
+                                text = { Text(localizedCategoryLabel(category)) },
+                                leadingIcon = if (selectedCategory == category) {
+                                    { Icon(Icons.Outlined.Check, contentDescription = null) }
+                                } else null,
+                                onClick = {
+                                    selectedCategory = category
+                                    categoryMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
                 }
+                FilterChip(
+                    selected = selectedCategory == "__favorites__",
+                    onClick = { selectedCategory = if (selectedCategory == "__favorites__") "" else "__favorites__" },
+                    label = { Text(stringResource(R.string.favorites)) }
+                )
             }
             if (visibleChannels.isEmpty()) {
                 Text(
@@ -260,7 +318,7 @@ private fun ChannelLibraryItem(
         Row(Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(model = logoRequest, contentDescription = null, modifier = Modifier.size(42.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(channel.displayName, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(channel.displayName, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (channel.alias.isNotBlank()) Text(channel.sourceName, style = MaterialTheme.typography.bodySmall, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val labels = (channel.sourceGroups + channel.customCategory.split(';').map(String::trim)).filter(String::isNotBlank).distinct().joinToString(" · ")
                 if (labels.isNotBlank()) Text(labels, style = MaterialTheme.typography.bodySmall, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -272,4 +330,39 @@ private fun ChannelLibraryItem(
             IconButton(onClick = onPlay) { Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.play)) }
         }
     }
+}
+
+@Composable
+private fun localizedCategoryLabel(category: String): String = when (category.lowercase(Locale.ROOT)) {
+    "animation" -> stringResource(R.string.category_animation)
+    "auto" -> stringResource(R.string.category_auto)
+    "business" -> stringResource(R.string.category_business)
+    "classic" -> stringResource(R.string.category_classic)
+    "comedy" -> stringResource(R.string.category_comedy)
+    "cooking" -> stringResource(R.string.category_cooking)
+    "culture" -> stringResource(R.string.category_culture)
+    "documentary" -> stringResource(R.string.category_documentary)
+    "education" -> stringResource(R.string.category_education)
+    "entertainment" -> stringResource(R.string.category_entertainment)
+    "family" -> stringResource(R.string.category_family)
+    "general" -> stringResource(R.string.category_general)
+    "interactive" -> stringResource(R.string.category_interactive)
+    "kids" -> stringResource(R.string.category_kids)
+    "legislative" -> stringResource(R.string.category_legislative)
+    "lifestyle" -> stringResource(R.string.category_lifestyle)
+    "movies" -> stringResource(R.string.category_movies)
+    "music" -> stringResource(R.string.category_music)
+    "news" -> stringResource(R.string.category_news)
+    "outdoor" -> stringResource(R.string.category_outdoor)
+    "public" -> stringResource(R.string.category_public)
+    "relax" -> stringResource(R.string.category_relax)
+    "religious" -> stringResource(R.string.category_religious)
+    "science" -> stringResource(R.string.category_science)
+    "series" -> stringResource(R.string.category_series)
+    "shop" -> stringResource(R.string.category_shop)
+    "sports" -> stringResource(R.string.category_sports)
+    "travel" -> stringResource(R.string.category_travel)
+    "undefined" -> stringResource(R.string.category_undefined)
+    "weather" -> stringResource(R.string.category_weather)
+    else -> category
 }

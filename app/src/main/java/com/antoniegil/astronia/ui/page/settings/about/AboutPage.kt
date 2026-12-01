@@ -75,7 +75,7 @@ fun AboutPage(
     
     val info = remember(versionName, versionCode, buildType, projectAttribution) {
         buildString {
-            appendLine("Astronia+")
+            appendLine("Astronia Plus")
             appendLine(projectAttribution)
             appendLine("$versionString: $versionName ($versionCode)")
             appendLine("$packageNameString: ${context.packageName}")

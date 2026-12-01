@@ -6,11 +6,11 @@
 
 ### 适用于 Android 的 M3U8 播放器
 
-<a href="https://github.com/antoniegil/Astronia/blob/main/README.md">English</a>
+<a href="https://github.com/kzeng/astronia-plus/blob/main/README.md">English</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
 简体中文
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/antoniegil/Astronia/blob/main/README-zh_Hant.md">正體中文</a>
+<a href="https://github.com/kzeng/astronia-plus/blob/main/README-zh_Hant.md">正體中文</a>
 
 </div>
 
@@ -35,16 +35,7 @@ Astronia+ 是基于 [Astronia](https://github.com/antoniegil/Astronia) 的个人
 - 📺 画中画支持
 - 🎬 分辨率切换支持
 - 🌐 多语言支持（30+）
-
-## 🚀 计划
-
-- ☐ Xtream 支持
-
-## ⬇️ 下载
-
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="50" alt="Get it at IzzyOnDroid">](https://apt.izzysoft.de/fdroid/index/apk/com.antoniegil.astronia)
-
-从 [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/com.antoniegil.astronia) 下载以获得自动更新。
+- 📺 持久化 IPTV 频道库，支持分类、别名、同步和收藏
 
 ## 🧱 致谢
 
@@ -67,7 +58,7 @@ UI 设计和实现深受 [Seal](https://github.com/JunkFood02/Seal) 启发，许
 
 ## 📃 许可证
 
-[![GitHub](https://img.shields.io/github/license/antoniegil/Astronia?style=for-the-badge)](https://github.com/antoniegil/Astronia/blob/main/LICENSE)
+[![GitHub](https://img.shields.io/github/license/kzeng/astronia-plus?style=for-the-badge)](https://github.com/kzeng/astronia-plus/blob/main/LICENSE)
 
 >Copyright (C) 2026 Astronia
 >

@@ -12,7 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.core.net.toUri
 import androidx.compose.material.icons.Icons
@@ -20,12 +23,14 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.antoniegil.astronia.R
 import com.antoniegil.astronia.ui.component.BackButton
+import com.antoniegil.astronia.ui.component.BrandMark
 import com.antoniegil.astronia.ui.component.SettingItem
 import com.antoniegil.astronia.ui.component.PreferencesHintCard
 
@@ -77,7 +82,13 @@ fun SettingsPage(
             
             MaterialTheme(typography = overrideTypography) {
                 LargeTopAppBar(
-                    title = { Text(text = stringResource(R.string.settings)) },
+                    title = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BrandMark(size = 40.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(text = stringResource(R.string.settings))
+                        }
+                    },
                     navigationIcon = { BackButton(onNavigateBack) },
                     scrollBehavior = scrollBehavior,
                     expandedHeight = TopAppBarDefaults.LargeAppBarExpandedHeight + 24.dp,

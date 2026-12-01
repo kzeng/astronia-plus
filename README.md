@@ -8,9 +8,9 @@
 
 English
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/antoniegil/Astronia/blob/main/README-zh_Hans.md">简体中文</a>
+<a href="https://github.com/kzeng/astronia-plus/blob/main/README-zh_Hans.md">简体中文</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/antoniegil/Astronia/blob/main/README-zh_Hant.md">正體中文</a>
+<a href="https://github.com/kzeng/astronia-plus/blob/main/README-zh_Hant.md">正體中文</a>
 
 </div>
 
@@ -35,16 +35,7 @@ Astronia+ is a personal hobby fork of [Astronia](https://github.com/antoniegil/A
 - 📺 Picture-in-Picture mode
 - 🎬 Resolution switching support
 - 🌐 Multi-language support (30+)
-
-## 🚀 Roadmap
-
-- ☐ Xtream support
-
-## ⬇️ Download
-
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="50" alt="Get it at IzzyOnDroid">](https://apt.izzysoft.de/fdroid/index/apk/com.antoniegil.astronia)
-
-Download from [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/com.antoniegil.astronia) for automatic updates.
+- 📺 Persistent IPTV channel library with categories, aliases, synchronization, and favorites
 
 ## 🧱 Credits
 
@@ -67,7 +58,7 @@ This software does not provide any live streaming content or built-in subscripti
 
 ## 📃 License
 
-[![GitHub](https://img.shields.io/github/license/antoniegil/Astronia?style=for-the-badge)](https://github.com/antoniegil/Astronia/blob/main/LICENSE)
+[![GitHub](https://img.shields.io/github/license/kzeng/astronia-plus?style=for-the-badge)](https://github.com/kzeng/astronia-plus/blob/main/LICENSE)
 
 >Copyright (C) 2026 Astronia
 >

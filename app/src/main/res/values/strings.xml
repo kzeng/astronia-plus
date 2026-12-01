@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Astronia+</string>
+    <string name="app_name" translatable="false">Astronia Plus</string>
     <string name="channel_library">Channel library</string>
     <string name="playlist_source">Playlist URL or file</string>
     <string name="sync_playlist">Sync</string>
@@ -8,6 +8,37 @@
     <string name="playlist_sync_status">%1$d channels · synced %2$s</string>
     <string name="all_channels">All</string>
     <string name="favorites">Favorites</string>
+    <string name="category_filter">Category: %1$s</string>
+    <string name="category_animation">Animation</string>
+    <string name="category_auto">Auto</string>
+    <string name="category_business">Business</string>
+    <string name="category_classic">Classic</string>
+    <string name="category_comedy">Comedy</string>
+    <string name="category_cooking">Cooking</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_documentary">Documentary</string>
+    <string name="category_education">Education</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_family">Family</string>
+    <string name="category_general">General</string>
+    <string name="category_interactive">Interactive</string>
+    <string name="category_kids">Kids</string>
+    <string name="category_legislative">Legislative</string>
+    <string name="category_lifestyle">Lifestyle</string>
+    <string name="category_movies">Movies</string>
+    <string name="category_music">Music</string>
+    <string name="category_news">News</string>
+    <string name="category_outdoor">Outdoor</string>
+    <string name="category_public">Public</string>
+    <string name="category_relax">Relax</string>
+    <string name="category_religious">Religious</string>
+    <string name="category_science">Science</string>
+    <string name="category_series">Series</string>
+    <string name="category_shop">Shop</string>
+    <string name="category_sports">Sports</string>
+    <string name="category_travel">Travel</string>
+    <string name="category_undefined">Undefined</string>
+    <string name="category_weather">Weather</string>
     <string name="channel_library_empty">Add a playlist URL or import an M3U file to build your channel library.</string>
     <string name="no_channels_found">No matching channels.</string>
     <string name="edit_channel">Edit channel</string>

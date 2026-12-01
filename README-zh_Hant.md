@@ -2,19 +2,19 @@
 
 <img width="" src="fastlane/metadata/android/en-US/images/icon.png"  width=160 height=160  align="center">
 
-# Astronia
+# Astronia+
 
 ### 適用於 Android 的 M3U8 播放器
 
-<a href="https://github.com/antoniegil/Astronia/blob/main/README.md">English</a>
+<a href="https://github.com/kzeng/astronia-plus/blob/main/README.md">English</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/antoniegil/Astronia/blob/main/README-zh_Hans.md">简体中文</a>
+<a href="https://github.com/kzeng/astronia-plus/blob/main/README-zh_Hans.md">简体中文</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
 正體中文
 
 </div>
 
-Astronia 是一款輕量級的現代化的 Android M3U8 視訊播放器，採用 Material Design 3 設計。它提供簡潔直觀的介面，隨時隨地觀看IPTV直播。UI 設計靈感來自 [Seal](https://github.com/JunkFood02/Seal)。
+Astronia+ 是個人興趣專案，向原始 [Astronia](https://github.com/antoniegil/Astronia) 致敬。它是一款輕量級的現代化 Android M3U8 播放器，採用 Material Design 3 設計。UI 設計靈感來自 [Seal](https://github.com/JunkFood02/Seal)。
 
 ## 📱 熒幕截圖
 
@@ -35,16 +35,7 @@ Astronia 是一款輕量級的現代化的 Android M3U8 視訊播放器，採用
 - 📺 子母畫面支援
 - 🎬 解析度切換支援
 - 🌐 多語言支援（30+）
-
-## 🚀 計劃
-
-- ☐ Xtream 支援
-
-## ⬇️ 下載
-
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="50" alt="Get it at IzzyOnDroid">](https://apt.izzysoft.de/fdroid/index/apk/com.antoniegil.astronia)
-
-從 [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/com.antoniegil.astronia) 下載以獲得自動更新。
+- 📺 持久化 IPTV 頻道庫，支援分類、別名、同步和收藏
 
 ## 🧱 致謝
 
@@ -67,7 +58,7 @@ UI 設計和實作深受 [Seal](https://github.com/JunkFood02/Seal) 啟發，許
 
 ## 📃 授權條款
 
-[![GitHub](https://img.shields.io/github/license/antoniegil/Astronia?style=for-the-badge)](https://github.com/antoniegil/Astronia/blob/main/LICENSE)
+[![GitHub](https://img.shields.io/github/license/kzeng/astronia-plus?style=for-the-badge)](https://github.com/kzeng/astronia-plus/blob/main/LICENSE)
 
 >Copyright (C) 2026 Astronia
 >
