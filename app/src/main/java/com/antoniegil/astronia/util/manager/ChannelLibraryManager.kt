@@ -19,6 +19,7 @@ data class ManagedChannel(
     val sourceName: String,
     val url: String,
     val sourceGroups: List<String>,
+    val country: String = "",
     val logoUrl: String,
     val tvgId: String,
     val licenseType: String?,
@@ -105,6 +106,7 @@ object ChannelLibraryManager {
                         sourceName = channel.name,
                         url = channel.url,
                         sourceGroups = channel.group.split(';').map(String::trim).filter(String::isNotEmpty).distinct(),
+                        country = channel.country,
                         logoUrl = if (channel.name.contains("BBC Earth", ignoreCase = true) ||
                             channel.relationId.contains("BBCEarth", ignoreCase = true)
                         ) BBC_EARTH_LOGO else channel.logoUrl,
@@ -170,6 +172,7 @@ object ChannelLibraryManager {
         put("sourceName", sourceName)
         put("url", url)
         put("sourceGroups", JSONArray(sourceGroups))
+        put("country", country)
         put("logoUrl", logoUrl)
         put("tvgId", tvgId)
         put("licenseType", licenseType)
@@ -187,6 +190,7 @@ object ChannelLibraryManager {
         sourceGroups = (0 until (optJSONArray("sourceGroups")?.length() ?: 0)).mapNotNull {
             optJSONArray("sourceGroups")?.optString(it)?.takeIf(String::isNotBlank)
         },
+        country = optString("country"),
         logoUrl = optString("logoUrl"),
         tvgId = optString("tvgId"),
         licenseType = optString("licenseType").takeIf(String::isNotBlank),

@@ -8,6 +8,12 @@
     <string name="all_channels">全部</string>
     <string name="favorites">收藏</string>
     <string name="category_filter">分类：%1$s</string>
+    <string name="country_china">中国国内</string>
+    <string name="country_united_states">美国</string>
+    <string name="country_united_kingdom">英国</string>
+    <string name="country_france">法国</string>
+    <string name="country_germany">德国</string>
+    <string name="country_japan">日本</string>
     <string name="category_animation">动画</string>
     <string name="category_auto">汽车</string>
     <string name="category_business">商业</string>

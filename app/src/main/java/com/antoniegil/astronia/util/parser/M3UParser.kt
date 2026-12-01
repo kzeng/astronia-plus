@@ -5,6 +5,7 @@ data class M3UChannel(
     val name: String,
     val url: String,
     val group: String = "",
+    val country: String = "",
     val logoUrl: String = "",
     val relationId: String = "",
     val licenseType: String? = null,
@@ -20,6 +21,7 @@ object M3UParser {
     private const val M3U_TVG_NAME_MARK = "tvg-name"
     private const val M3U_TVG_LOGO_MARK = "tvg-logo"
     private const val M3U_GROUP_TITLE_MARK = "group-title"
+    private const val M3U_TVG_COUNTRY_MARK = "tvg-country"
     private const val M3U_HTTP_USER_AGENT_MARK = "http-user-agent"
     private const val KODI_LICENSE_TYPE = "inputstream.adaptive.license_type"
     private const val KODI_LICENSE_KEY = "inputstream.adaptive.license_key"
@@ -101,6 +103,7 @@ object M3UParser {
                         name = finalTitle,
                         url = playbackUrl,
                         group = metadata[M3U_GROUP_TITLE_MARK].orEmpty(),
+                        country = metadata[M3U_TVG_COUNTRY_MARK].orEmpty(),
                         logoUrl = metadata[M3U_TVG_LOGO_MARK].orEmpty(),
                         relationId = relationId,
                         licenseType = kodiMetadata[KODI_LICENSE_TYPE],

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -76,6 +77,8 @@ import java.util.Date
 import java.util.Locale
 
 private const val DEFAULT_PLAYLIST = "https://iptv-org.github.io/iptv/index.m3u"
+private const val COUNTRY_CATEGORY_PREFIX = "country:"
+private val supportedCountryCodes = setOf("CN", "US", "GB", "FR", "DE", "JP")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -122,15 +125,22 @@ fun ChannelLibraryPage(
 
     val activeChannels = state.channels.filter { it.available }
     val categories = remember(activeChannels) {
-        activeChannels.flatMap { it.sourceGroups + it.customCategory.split(';') }
-            .map(String::trim).filter(String::isNotEmpty).distinct().sorted()
+        val groupCategories = activeChannels.flatMap { it.sourceGroups + it.customCategory.split(';') }
+            .map(String::trim).filter(String::isNotEmpty)
+        val countryCategories = activeChannels.flatMap { countryCategoryCodes(it.country) }
+            .distinct().map { "$COUNTRY_CATEGORY_PREFIX$it" }
+        (groupCategories + countryCategories).distinct().sorted()
     }
     val visibleChannels = remember(activeChannels, search, selectedCategory) {
         activeChannels.filter { channel ->
             val matchesCategory = when (selectedCategory) {
                 "__favorites__" -> channel.favorite
                 "" -> true
-                else -> selectedCategory in channel.sourceGroups || selectedCategory in channel.customCategory.split(';').map(String::trim)
+                else -> if (selectedCategory.startsWith(COUNTRY_CATEGORY_PREFIX)) {
+                    selectedCategory.removePrefix(COUNTRY_CATEGORY_PREFIX) in countryCategoryCodes(channel.country)
+                } else {
+                    selectedCategory in channel.sourceGroups || selectedCategory in channel.customCategory.split(';').map(String::trim)
+                }
             }
             val query = search.trim()
             matchesCategory && (query.isEmpty() || channel.displayName.contains(query, true) ||
@@ -165,12 +175,13 @@ fun ChannelLibraryPage(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
-            OutlinedTextField(
-                value = sourceInput,
+            SearchBar(
+                text = sourceInput,
+                placeholderText = stringResource(R.string.playlist_source),
                 onValueChange = { sourceInput = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.playlist_source)) },
-                singleLine = true
+                leadingIcon = Icons.Outlined.Link,
+                autoFocus = false,
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -358,6 +369,12 @@ private fun ChannelLibraryItem(
 
 @Composable
 private fun localizedCategoryLabel(category: String): String = when (category.lowercase(Locale.ROOT)) {
+    "country:cn" -> stringResource(R.string.country_china)
+    "country:us" -> stringResource(R.string.country_united_states)
+    "country:gb" -> stringResource(R.string.country_united_kingdom)
+    "country:fr" -> stringResource(R.string.country_france)
+    "country:de" -> stringResource(R.string.country_germany)
+    "country:jp" -> stringResource(R.string.country_japan)
     "animation" -> stringResource(R.string.category_animation)
     "auto" -> stringResource(R.string.category_auto)
     "business" -> stringResource(R.string.category_business)
@@ -390,3 +407,19 @@ private fun localizedCategoryLabel(category: String): String = when (category.lo
     "weather" -> stringResource(R.string.category_weather)
     else -> category
 }
+
+private fun countryCategoryCodes(country: String): Set<String> = country
+    .split(Regex("[,;|]"))
+    .mapNotNull { raw ->
+        when (raw.trim().uppercase(Locale.ROOT)) {
+            "CN", "CHN", "CHINA" -> "CN"
+            "US", "USA", "UNITED STATES", "UNITED STATES OF AMERICA" -> "US"
+            "GB", "GBR", "UK", "UNITED KINGDOM" -> "GB"
+            "FR", "FRA", "FRANCE" -> "FR"
+            "DE", "DEU", "GERMANY" -> "DE"
+            "JP", "JPN", "JAPAN" -> "JP"
+            else -> null
+        }
+    }
+    .filter { it in supportedCountryCodes }
+    .toSet()

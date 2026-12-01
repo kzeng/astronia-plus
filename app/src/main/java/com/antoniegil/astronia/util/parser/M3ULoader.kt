@@ -138,6 +138,7 @@ object M3ULoader {
         name = name,
         url = url,
         group = group,
+        country = country,
         logoUrl = logoUrl,
         relationId = relationId,
         licenseType = licenseType,

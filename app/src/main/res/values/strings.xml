@@ -9,6 +9,12 @@
     <string name="all_channels">All</string>
     <string name="favorites">Favorites</string>
     <string name="category_filter">Category: %1$s</string>
+    <string name="country_china">China</string>
+    <string name="country_united_states">United States</string>
+    <string name="country_united_kingdom">United Kingdom</string>
+    <string name="country_france">France</string>
+    <string name="country_germany">Germany</string>
+    <string name="country_japan">Japan</string>
     <string name="category_animation">Animation</string>
     <string name="category_auto">Auto</string>
     <string name="category_business">Business</string>
