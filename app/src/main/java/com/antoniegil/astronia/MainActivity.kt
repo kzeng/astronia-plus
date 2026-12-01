@@ -149,32 +149,8 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
         NavHost(
                 modifier = Modifier.fillMaxSize(),
                 navController = navController,
-                startDestination = Route.HOME
+                startDestination = Route.CHANNEL_LIBRARY
         ) {
-            animatedComposable(Route.HOME) {
-                HomePage(
-                        onNavigateToSettings = {
-                            navController.navigate(Route.SETTINGS) {
-                                launchSingleTop = true
-                                popUpTo(Route.HOME)
-                            }
-                        },
-                        onNavigateToHistory = {
-                            navController.navigate(Route.HISTORY) {
-                                launchSingleTop = true
-                                popUpTo(Route.HOME)
-                            }
-                        },
-                        onNavigateToChannelLibrary = {
-                            navController.navigate(Route.CHANNEL_LIBRARY) { launchSingleTop = true }
-                        },
-                        onPlayUrl = { url ->
-                            viewModel.startPlayback(url)
-                            navController.navigate(Route.PLAYER) { launchSingleTop = true }
-                        },
-                )
-            }
-
             animatedComposable(Route.PLAYER) {
                 val url = playbackState.playingUrl
                 val displayUrl = remember { mutableStateOf(url) }
@@ -254,7 +230,12 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
 
             animatedComposable(Route.CHANNEL_LIBRARY) {
                 ChannelLibraryPage(
-                    onBack = onNavigateBack,
+                    onNavigateToSettings = {
+                        navController.navigate(Route.SETTINGS) { launchSingleTop = true }
+                    },
+                    onNavigateToHistory = {
+                        navController.navigate(Route.HISTORY) { launchSingleTop = true }
+                    },
                     onPlay = { playlist, channelUrl, title ->
                         viewModel.startPlayback(playlist, channelUrl = channelUrl, videoTitle = title)
                         navController.navigate(Route.PLAYER) { launchSingleTop = true }

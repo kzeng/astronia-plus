@@ -21,13 +21,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -56,6 +57,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import com.antoniegil.astronia.R
 import com.antoniegil.astronia.util.manager.ChannelLibraryManager
 import com.antoniegil.astronia.util.manager.ManagedChannel
@@ -68,7 +71,8 @@ private const val DEFAULT_PLAYLIST = "https://iptv-org.github.io/iptv/index.m3u"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChannelLibraryPage(
-    onBack: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToHistory: () -> Unit,
     onPlay: (playlist: String, channelUrl: String, title: String) -> Unit
 ) {
     val context = LocalContext.current
@@ -83,7 +87,15 @@ fun ChannelLibraryPage(
     var aliasInput by remember { mutableStateOf("") }
     var customCategoryInput by remember { mutableStateOf("") }
 
-    LaunchedEffect(Unit) { ChannelLibraryManager.load(context) }
+    LaunchedEffect(Unit) {
+        ChannelLibraryManager.load(context)
+        val library = ChannelLibraryManager.state.value
+        if (library.channels.isEmpty()) {
+            val initialSource = library.source.ifBlank { DEFAULT_PLAYLIST }
+            sourceInput = initialSource
+            ChannelLibraryManager.sync(context, initialSource)
+        }
+    }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri?.let {
@@ -121,9 +133,12 @@ fun ChannelLibraryPage(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.channel_library)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                actions = {
+                    IconButton(onClick = onNavigateToHistory) {
+                        Icon(Icons.Outlined.Subscriptions, contentDescription = stringResource(R.string.history))
+                    }
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
                     }
                 }
             )
@@ -230,9 +245,20 @@ private fun ChannelLibraryItem(
     onFavorite: () -> Unit,
     onEdit: () -> Unit
 ) {
+    val context = LocalContext.current
+    val logoRequest = remember(channel.logoUrl) {
+        ImageRequest.Builder(context)
+            .data(channel.logoUrl.ifBlank { null })
+            .memoryCacheKey(channel.logoUrl)
+            .diskCacheKey(channel.logoUrl)
+            .memoryCachePolicy(CachePolicy.ENABLED)
+            .diskCachePolicy(CachePolicy.ENABLED)
+            .crossfade(true)
+            .build()
+    }
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            AsyncImage(model = channel.logoUrl.ifBlank { null }, contentDescription = null, modifier = Modifier.size(42.dp))
+            AsyncImage(model = logoRequest, contentDescription = null, modifier = Modifier.size(42.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(channel.displayName, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 if (channel.alias.isNotBlank()) Text(channel.sourceName, style = MaterialTheme.typography.bodySmall, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)

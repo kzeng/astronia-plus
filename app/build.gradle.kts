@@ -22,8 +22,8 @@ android {
         applicationId = "com.antoniegil.astronia"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2000
-        versionName = "2.0.0"
+        versionCode = 2100
+        versionName = "2.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -156,6 +156,7 @@ dependencies {
     
     // Image loading
     implementation(libs.coil.kt.compose)
+    implementation(libs.coil.kt.svg)
     
     // Serialization
     implementation(libs.kotlinx.serialization.json)

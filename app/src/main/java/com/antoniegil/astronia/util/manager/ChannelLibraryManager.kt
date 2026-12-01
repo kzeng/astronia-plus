@@ -45,6 +45,7 @@ object ChannelLibraryManager {
     val state: StateFlow<ChannelLibraryState> = _state.asStateFlow()
 
     private const val FILE_NAME = "channel-library.json"
+    private const val BBC_EARTH_LOGO = "https://upload.wikimedia.org/wikipedia/commons/7/7e/BBC_Earth_2023.svg"
     private var initialized = false
 
     suspend fun load(context: Context) = withContext(Dispatchers.IO) {
@@ -104,7 +105,9 @@ object ChannelLibraryManager {
                         sourceName = channel.name,
                         url = channel.url,
                         sourceGroups = channel.group.split(';').map(String::trim).filter(String::isNotEmpty).distinct(),
-                        logoUrl = channel.logoUrl,
+                        logoUrl = if (channel.name.contains("BBC Earth", ignoreCase = true) ||
+                            channel.relationId.contains("BBCEarth", ignoreCase = true)
+                        ) BBC_EARTH_LOGO else channel.logoUrl,
                         tvgId = channel.relationId,
                         licenseType = channel.licenseType,
                         licenseKey = channel.licenseKey,

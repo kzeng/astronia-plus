@@ -4,6 +4,8 @@ import android.app.Application
 import android.os.Build
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import coil.decode.SvgDecoder
+import coil.disk.DiskCache
 import com.antoniegil.astronia.player.Media3Player
 import com.antoniegil.astronia.util.NetworkUtils
 import com.tencent.mmkv.MMKV
@@ -40,13 +42,23 @@ class Astronia : Application(), ImageLoaderFactory {
     }
     
     override fun newImageLoader(): ImageLoader {
+        val imageCacheDirectory = cacheDir.resolve("channel_logo_cache")
         return ImageLoader.Builder(this)
+            .components {
+                add(SvgDecoder.Factory())
+            }
             .okHttpClient {
                 if (Build.VERSION.SDK_INT == Build.VERSION_CODES.N) {
                     NetworkUtils.createHttpClient(15000, 30000, true)
                 } else {
                     NetworkUtils.createHttpClient(15000, 30000, false)
                 }
+            }
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(imageCacheDirectory)
+                    .maxSizePercent(0.05)
+                    .build()
             }
             .diskCachePolicy(coil.request.CachePolicy.ENABLED)
             .memoryCachePolicy(coil.request.CachePolicy.ENABLED)
