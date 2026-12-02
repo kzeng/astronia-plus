@@ -285,8 +285,14 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
                         },
                         onNavigateToAbout = {
                             navController.navigate(Route.ABOUT) { launchSingleTop = true }
+                        },
+                        onNavigateToChannelLibrary = {
+                            navController.navigate(Route.CHANNEL_LIBRARY_SETTINGS) { launchSingleTop = true }
                         }
                 )
+            }
+            animatedComposable(Route.CHANNEL_LIBRARY_SETTINGS) {
+                ChannelLibrarySettingsPage(onNavigateBack = onNavigateBack)
             }
             animatedComposable(Route.PLAYER_SETTINGS) {
                 PlayerSettingsPage(onNavigateBack = onNavigateBack)

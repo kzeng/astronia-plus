@@ -76,7 +76,8 @@ object ChannelLibraryManager {
             _state.value = _state.value.copy(error = "Enter a playlist URL or import an M3U file")
             return@withContext
         }
-        _state.value = _state.value.copy(loading = true, error = null)
+        _state.value = _state.value.copy(source = normalizedSource, loading = true, error = null)
+        persist(context)
         val repository = PlayerRepository(context.applicationContext)
         val result = if (normalizedSource.startsWith("http://") || normalizedSource.startsWith("https://")) {
             repository.parseM3U8FromUrl(normalizedSource)

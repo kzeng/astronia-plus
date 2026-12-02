@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -66,8 +68,13 @@ fun PlayerControlsOverlay(
     onLockChange: (Boolean) -> Unit,
     onEpgClick: () -> Unit = {},
     hasEpgData: Boolean = false,
-    epgPrograms: List<EpgProgram> = emptyList()
+    epgPrograms: List<EpgProgram> = emptyList(),
+    isRecording: Boolean = false,
+    recordingSeconds: Long = 0L,
+    onCaptureScreenshot: () -> Unit = {},
+    onRecordingToggle: () -> Unit = {}
 ) {
+    val recordingActionDescription = stringResource(if (isRecording) R.string.stop_recording else R.string.start_recording)
     var currentPosition by remember { mutableLongStateOf(media3Player?.currentPosition ?: 0L) }
     var bufferedPosition by remember { mutableLongStateOf(media3Player?.bufferedPosition ?: 0L) }
     
@@ -177,6 +184,50 @@ fun PlayerControlsOverlay(
                     tint = Color.White,
                     modifier = Modifier.size(28.dp)
                 )
+            }
+
+            if (!isLocked) {
+                IconButton(
+                    onClick = onCaptureScreenshot,
+                    modifier = Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CameraAlt,
+                        contentDescription = stringResource(R.string.take_screenshot),
+                        tint = Color.White,
+                        modifier = Modifier.size(25.dp)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.align(Alignment.TopStart).padding(start = 100.dp, top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onRecordingToggle,
+                        modifier = Modifier.semantics { contentDescription = recordingActionDescription }
+                    ) {
+                        if (isRecording) {
+                            Icon(
+                                imageVector = Icons.Default.Stop,
+                                contentDescription = stringResource(R.string.stop_recording),
+                                tint = Color.Red,
+                                modifier = Modifier.size(25.dp)
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier.size(16.dp).background(Color.Red, CircleShape)
+                            )
+                        }
+                    }
+                    if (isRecording) {
+                        Text(
+                            text = "%02d:%02d".format(recordingSeconds / 60, recordingSeconds % 60),
+                            color = Color.Red,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
             }
 
             Box(

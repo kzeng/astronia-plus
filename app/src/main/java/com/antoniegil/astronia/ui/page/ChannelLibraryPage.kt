@@ -1,10 +1,6 @@
 package com.antoniegil.astronia.ui.page
 
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -27,16 +23,11 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -90,9 +81,6 @@ fun ChannelLibraryPage(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by ChannelLibraryManager.state.collectAsState()
-    var sourceInput by remember(state.source) {
-        mutableStateOf(state.source.ifBlank { DEFAULT_PLAYLIST })
-    }
     var search by remember { mutableStateOf("") }
     var isSearching by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("") }
@@ -106,20 +94,7 @@ fun ChannelLibraryPage(
         val library = ChannelLibraryManager.state.value
         if (library.channels.isEmpty()) {
             val initialSource = library.source.ifBlank { DEFAULT_PLAYLIST }
-            sourceInput = initialSource
             ChannelLibraryManager.sync(context, initialSource)
-        }
-    }
-
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        uri?.let {
-            try {
-                context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (_: SecurityException) {
-                // The provider may grant a temporary read permission only.
-            }
-            sourceInput = it.toString()
-            scope.launch { ChannelLibraryManager.sync(context, sourceInput) }
         }
     }
 
@@ -175,27 +150,6 @@ fun ChannelLibraryPage(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
-            SearchBar(
-                text = sourceInput,
-                placeholderText = stringResource(R.string.playlist_source),
-                onValueChange = { sourceInput = it },
-                leadingIcon = Icons.Outlined.Link,
-                autoFocus = false,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = { scope.launch { ChannelLibraryManager.sync(context, sourceInput) } }, enabled = !state.loading) {
-                    if (state.loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Icon(Icons.Outlined.Refresh, contentDescription = null)
-                    Text(stringResource(R.string.sync_playlist), Modifier.padding(start = 8.dp))
-                }
-                TextButton(onClick = { filePicker.launch(arrayOf("audio/x-mpegurl", "application/vnd.apple.mpegurl", "*/*")) }) {
-                    Icon(Icons.Outlined.FolderOpen, contentDescription = null)
-                    Text(stringResource(R.string.import_m3u), Modifier.padding(start = 6.dp))
-                }
-            }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             if (state.lastSync > 0) {
                 Text(
                     text = stringResource(R.string.playlist_sync_status, activeChannels.size, DateFormat.getDateTimeInstance().format(Date(state.lastSync))),

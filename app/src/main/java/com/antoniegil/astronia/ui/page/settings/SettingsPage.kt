@@ -44,7 +44,8 @@ fun SettingsPage(
     onNavigateToAppearance: () -> Unit = {},
     onNavigateToDataManagement: () -> Unit = {},
     onNavigateToProxy: () -> Unit = {},
-    onNavigateToAbout: () -> Unit = {}
+    onNavigateToAbout: () -> Unit = {},
+    onNavigateToChannelLibrary: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -116,6 +117,14 @@ fun SettingsPage(
                 }
             }
             
+            item {
+                SettingItem(
+                    title = stringResource(R.string.channel_library_settings),
+                    description = stringResource(R.string.channel_library_settings_desc),
+                    icon = Icons.Rounded.Tv,
+                    onClick = onNavigateToChannelLibrary
+                )
+            }
             item {
                 SettingItem(
                     title = stringResource(R.string.player),

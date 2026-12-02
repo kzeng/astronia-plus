@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources> 
+    <string name="channel_library_settings">頻道庫設定</string>
+    <string name="channel_library_settings_desc">設定頻道清單來源並匯入或同步頻道。</string>
+    <string name="take_screenshot">截圖</string>
+    <string name="screenshot_saved">截圖已儲存至 Pictures/Astronia+。</string>
+    <string name="screenshot_failed">無法儲存截圖。</string>
+    <string name="start_recording">開始錄製 HLS</string>
+    <string name="recording_saved">錄製已儲存至 Movies/Astronia+。</string>
+    <string name="recording_saved_partial">部分錄製內容已儲存至 Movies/Astronia+。</string>
+    <string name="recording_failed">無法錄製此 HLS 直播來源。</string>
+    <string name="storage_permission_required">此 Android 版本需要儲存權限才能儲存媒體。</string>
     <string name="all_channels">全部</string>
     <string name="favorites">收藏</string>
     <string name="category_filter">分類：%1$s</string>

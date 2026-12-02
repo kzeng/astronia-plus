@@ -1,19 +1,26 @@
 package com.antoniegil.astronia.ui.page
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.view.WindowManager
+import android.view.TextureView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,9 +33,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.core.content.ContextCompat
 import com.antoniegil.astronia.R
 import com.antoniegil.astronia.player.Media3Player
 import com.antoniegil.astronia.player.PlaybackService
+import com.antoniegil.astronia.player.HlsSourceRecorder
+import com.antoniegil.astronia.player.KodiUrlParser
+import com.antoniegil.astronia.util.ScreenshotSaver
 import com.antoniegil.astronia.util.common.PlayerConstants
 import com.antoniegil.astronia.ui.component.*
 import com.antoniegil.astronia.ui.theme.LegacyThemeBackground
@@ -37,6 +48,9 @@ import com.antoniegil.astronia.util.manager.SettingsManager
 import com.antoniegil.astronia.viewmodel.PlayerViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,6 +86,11 @@ private fun PlayerPageContent(
     val activity = context as? ComponentActivity
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
+    var textureView by remember { mutableStateOf<TextureView?>(null) }
+    var isRecording by remember { mutableStateOf(false) }
+    var recordingStartedAt by remember { mutableLongStateOf(0L) }
+    var recordingSeconds by remember { mutableLongStateOf(0L) }
+    var recordingJob by remember { mutableStateOf<Job?>(null) }
     
     DisposableEffect(Unit) {
         PlaybackService.isPlayerPageActive = true
@@ -141,6 +160,24 @@ private fun PlayerPageContent(
     }
     
     var isPlayerClean by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isRecording, recordingStartedAt) {
+        if (isRecording) {
+            while (true) {
+                recordingSeconds = ((System.currentTimeMillis() - recordingStartedAt) / 1000L).coerceAtLeast(0L)
+                delay(1000)
+            }
+        } else {
+            recordingSeconds = 0L
+        }
+    }
+
+    LaunchedEffect(uiState.currentChannelUrl) {
+        if (isRecording) {
+            recordingJob?.cancel()
+            isRecording = false
+        }
+    }
 
     LaunchedEffect(url) {
         media3Player.apply {
@@ -354,6 +391,78 @@ private fun PlayerPageContent(
         }
     }
 
+    var pendingStorageAction by remember { mutableStateOf<String?>(null) }
+    val saveScreenshot: (Bitmap?) -> Unit = { bitmap ->
+        if (bitmap == null) {
+            Toast.makeText(context, R.string.screenshot_failed, Toast.LENGTH_SHORT).show()
+        } else {
+            scope.launch {
+                val saved = runCatching { ScreenshotSaver.save(context, bitmap) }.getOrDefault(false)
+                bitmap.recycle()
+                Toast.makeText(context, if (saved) R.string.screenshot_saved else R.string.screenshot_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    val startRecording: () -> Unit = {
+        if (!uiState.currentLicenseType.isNullOrBlank()) {
+            Toast.makeText(context, R.string.recording_failed, Toast.LENGTH_LONG).show()
+        } else {
+            val sourceUrl = uiState.currentChannelUrl
+            val title = uiState.videoTitle
+            recordingStartedAt = System.currentTimeMillis()
+            isRecording = true
+            recordingJob = scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        HlsSourceRecorder.record(
+                            context,
+                            sourceUrl,
+                            title,
+                            KodiUrlParser.extractUserAgent(sourceUrl)
+                        ) { _, partial ->
+                            Toast.makeText(
+                                context,
+                                if (partial) R.string.recording_saved_partial else R.string.recording_saved,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                } catch (error: Exception) {
+                    if (error !is kotlinx.coroutines.CancellationException) {
+                        Toast.makeText(context, error.message ?: context.getString(R.string.recording_failed), Toast.LENGTH_LONG).show()
+                    }
+                } finally {
+                    isRecording = false
+                    recordingJob = null
+                }
+            }
+        }
+    }
+    val storagePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val action = pendingStorageAction
+        pendingStorageAction = null
+        if (granted) {
+            when (action) {
+                "screenshot" -> saveScreenshot(runCatching { textureView?.bitmap }.getOrNull())
+                "recording" -> startRecording()
+            }
+        } else {
+            Toast.makeText(context, R.string.storage_permission_required, Toast.LENGTH_LONG).show()
+        }
+    }
+    val requestStorageAction: (String) -> Unit = { action ->
+        val needsLegacyPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (needsLegacyPermission) {
+            pendingStorageAction = action
+            storagePermissionLauncher.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else if (action == "screenshot") {
+            saveScreenshot(runCatching { textureView?.bitmap }.getOrNull())
+        } else if (action == "recording") {
+            startRecording()
+        }
+    }
+
     LegacyThemeBackground(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize()
@@ -412,7 +521,8 @@ private fun PlayerPageContent(
                                             pendingAutoPlay = false
                                         }
                                     },
-                                    currentChannelUrl = uiState.currentChannelUrl
+                                    currentChannelUrl = uiState.currentChannelUrl,
+                                    onTextureViewAvailable = { textureView = it }
                                 )
                             }
 
@@ -511,8 +621,46 @@ private fun PlayerPageContent(
                                     onLockChange = { viewModel.setLocked(it) },
                                     onEpgClick = onEpgClick,
                                     hasEpgData = uiState.channels.find { it.url == uiState.currentChannelUrl }?.epgPrograms?.isNotEmpty() == true,
-                                    epgPrograms = uiState.channels.find { it.url == uiState.currentChannelUrl }?.epgPrograms ?: emptyList()
+                                    epgPrograms = uiState.channels.find { it.url == uiState.currentChannelUrl }?.epgPrograms ?: emptyList(),
+                                    isRecording = isRecording,
+                                    recordingSeconds = recordingSeconds,
+                                    onCaptureScreenshot = { requestStorageAction("screenshot") },
+                                    onRecordingToggle = {
+                                        if (isRecording) {
+                                            isRecording = false
+                                            recordingJob?.cancel()
+                                        } else {
+                                            requestStorageAction("recording")
+                                        }
+                                    }
                                 )
+                            }
+
+                            if (isRecording && !uiState.showControls) {
+                                Surface(
+                                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                                    shape = MaterialTheme.shapes.small
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier.padding(start = 8.dp).size(10.dp)
+                                                .background(androidx.compose.ui.graphics.Color.Red, androidx.compose.foundation.shape.CircleShape)
+                                        )
+                                        Text(
+                                            text = "%02d:%02d".format(recordingSeconds / 60, recordingSeconds % 60),
+                                            modifier = Modifier.padding(start = 6.dp),
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                        IconButton(onClick = { isRecording = false; recordingJob?.cancel() }) {
+                                            Icon(
+                                                imageVector = Icons.Default.Stop,
+                                                contentDescription = stringResource(R.string.stop_recording),
+                                                tint = MaterialTheme.colorScheme.error
+                                            )
+                                        }
+                                    }
+                                }
                             }
 
                             VolumeIndicator(

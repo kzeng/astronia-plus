@@ -132,7 +132,8 @@ fun PlayerSurface(
     modifier: Modifier = Modifier,
     mirrorFlip: Boolean = false,
     onSurfaceReady: () -> Unit = {},
-    currentChannelUrl: String = ""
+    currentChannelUrl: String = "",
+    onTextureViewAvailable: (TextureView?) -> Unit = {}
 ) {
     val textureViewRef = remember { mutableStateOf<TextureView?>(null) }
     var surfaceReady by remember { mutableStateOf(true) }
@@ -190,15 +191,19 @@ fun PlayerSurface(
                 factory = { ctx ->
                     PlayerTextureView(ctx, player, aspectRatio, mirrorFlip, onSurfaceReady).also {
                         textureViewRef.value = it
+                        onTextureViewAvailable(it)
                     }
+                },
+                update = {
+                    textureViewRef.value = it
+                    onTextureViewAvailable(it)
                 },
                 onRelease = {
                     player?.attachSurface(null)
+                    onTextureViewAvailable(null)
                 },
                 modifier = Modifier
             )
         }
-        
-
     }
 }

@@ -6,6 +6,7 @@ object Route {
     const val PLAYER = "player"
     const val CHANNEL_EDIT = "channel_edit"
     const val SETTINGS = "settings"
+    const val CHANNEL_LIBRARY_SETTINGS = "channel_library_settings"
     const val PLAYER_SETTINGS = "player_settings"
     const val VIDEO_SETTINGS = "video_settings"
     const val APPEARANCE = "appearance"
