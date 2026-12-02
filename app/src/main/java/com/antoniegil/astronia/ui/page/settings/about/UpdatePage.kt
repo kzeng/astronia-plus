@@ -22,6 +22,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.sp
@@ -168,7 +169,7 @@ fun UpdatePage(onNavigateBack: () -> Unit) {
                 PreferenceItemLarge(
                     title = stringResource(R.string.version_release),
                     description = stringResource(R.string.version_release_desc),
-                    icon = androidx.compose.material.icons.Icons.Outlined.NewReleases
+                    icon = Icons.Outlined.NewReleases
                 ) {
                     runCatching { uriHandler.openUri(RELEASES_URL) }
                 }
