@@ -22,8 +22,8 @@ android {
         applicationId = "com.antoniegil.astronia"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2190
-        versionName = "2.1.9"
+        versionCode = 2200
+        versionName = "2.1.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

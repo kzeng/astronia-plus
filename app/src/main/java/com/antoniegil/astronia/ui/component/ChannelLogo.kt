@@ -1,5 +1,6 @@
 package com.antoniegil.astronia.ui.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
@@ -7,17 +8,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.antoniegil.astronia.R
 
 @Composable
 fun ChannelLogo(
     logoUrl: String,
     contentDescription: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    maxWidth: androidx.compose.ui.unit.Dp = 34.dp,
+    maxHeight: androidx.compose.ui.unit.Dp = 18.dp
 ) {
-    if (logoUrl.isNotEmpty()) {
+    val placeholder = painterResource(R.drawable.channel_logo_placeholder)
+    val imageModifier = modifier.heightIn(max = maxHeight).widthIn(max = maxWidth)
+    if (logoUrl.isNotBlank()) {
         val context = LocalContext.current
         AsyncImage(
             model = ImageRequest.Builder(context)
@@ -27,9 +34,17 @@ fun ChannelLogo(
                 .diskCacheKey(logoUrl)
                 .build(),
             contentDescription = contentDescription,
-            modifier = modifier
-                .heightIn(max = 18.dp)
-                .widthIn(max = 34.dp),
+            modifier = imageModifier,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.CenterStart,
+            placeholder = placeholder,
+            error = placeholder
+        )
+    } else {
+        Image(
+            painter = placeholder,
+            contentDescription = contentDescription,
+            modifier = imageModifier,
             contentScale = ContentScale.Fit,
             alignment = Alignment.CenterStart
         )

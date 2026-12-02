@@ -25,6 +25,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.antoniegil.astronia.R
 import kotlinx.coroutines.launch
 
@@ -43,7 +44,9 @@ fun SwipeableCard(
     tags: List<String> = emptyList(),
     leadingIcon: @Composable (() -> Unit)? = null,
     content: (@Composable () -> Unit)? = null,
-    containerColor: androidx.compose.ui.graphics.Color? = null
+    containerColor: androidx.compose.ui.graphics.Color? = null,
+    contentEndPadding: Dp? = null,
+    showLogoPlaceholder: Boolean = false
 ) {
     val offsetX = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -134,7 +137,7 @@ fun SwipeableCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(16.dp)
-                                    .padding(end = if (onEdit != null) 96.dp else 48.dp),
+                                    .padding(end = contentEndPadding ?: if (onEdit != null) 96.dp else 48.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (leadingIcon != null) {
@@ -146,9 +149,9 @@ fun SwipeableCard(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        if (!logoUrl.isNullOrEmpty()) {
+                                        if (showLogoPlaceholder || !logoUrl.isNullOrBlank()) {
                                             ChannelLogo(
-                                                logoUrl = logoUrl,
+                                                logoUrl = logoUrl.orEmpty(),
                                                 contentDescription = name
                                             )
                                         }

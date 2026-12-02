@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.antoniegil.astronia.R
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.antoniegil.astronia.ui.component.BackButton
 import com.antoniegil.astronia.ui.component.HorizontalDivider
 import com.antoniegil.astronia.ui.component.PreferenceInfo
+import com.antoniegil.astronia.ui.component.PreferenceItemLarge
 import com.antoniegil.astronia.ui.component.PreferenceSingleChoiceItem
 import com.antoniegil.astronia.ui.component.PreferenceSubtitle
 import com.antoniegil.astronia.util.manager.SettingsManager
@@ -37,6 +39,7 @@ import kotlinx.coroutines.withContext
 
 private const val STABLE = 0
 private const val PRE_RELEASE = 1
+private const val RELEASES_URL = "https://github.com/kzeng/astronia-plus/releases"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,6 +49,7 @@ fun UpdatePage(onNavigateBack: () -> Unit) {
         canScroll = { true }
     )
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val alreadyLatestMsg = stringResource(R.string.already_latest_version)
     val checkFailedMsg = stringResource(R.string.check_update_failed)
@@ -159,6 +163,15 @@ fun UpdatePage(onNavigateBack: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 4.dp),
                     text = stringResource(R.string.update_channel_desc)
                 )
+            }
+            item {
+                PreferenceItemLarge(
+                    title = stringResource(R.string.version_release),
+                    description = stringResource(R.string.version_release_desc),
+                    icon = androidx.compose.material.icons.Icons.Outlined.NewReleases
+                ) {
+                    runCatching { uriHandler.openUri(RELEASES_URL) }
+                }
             }
         }
     }

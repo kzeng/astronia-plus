@@ -327,16 +327,12 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
             animatedComposable(Route.NETWORK) { NetworkPage(onNavigateBack = onNavigateBack) }
             animatedComposable(Route.ABOUT) {
                 AboutPage(
-                        onNavigateBack = onNavigateBack,
-                        onNavigateToLicense = {
-                            navController.navigate(Route.LICENSE) { launchSingleTop = true }
-                        },
-                        onNavigateToUpdate = {
-                            navController.navigate(Route.UPDATE) { launchSingleTop = true }
-                        }
+                    onNavigateBack = onNavigateBack,
+                    onNavigateToUpdate = {
+                        navController.navigate(Route.UPDATE) { launchSingleTop = true }
+                    }
                 )
             }
-            animatedComposable(Route.LICENSE) { LicensePage(onNavigateBack = onNavigateBack) }
             animatedComposable(Route.UPDATE) { UpdatePage(onNavigateBack = onNavigateBack) }
         }
     }

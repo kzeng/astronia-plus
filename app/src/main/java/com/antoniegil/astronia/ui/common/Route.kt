@@ -16,6 +16,5 @@ object Route {
     const val LOGCAT = "logcat"
     const val NETWORK = "network"
     const val ABOUT = "about"
-    const val LICENSE = "license"
     const val UPDATE = "update"
 }

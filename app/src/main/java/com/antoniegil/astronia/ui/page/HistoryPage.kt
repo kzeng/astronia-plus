@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Search
@@ -305,17 +306,19 @@ fun HistoryPage(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(filteredHistoryList, key = { it.historySelectionKey() }) { item ->
+                        val deleteItem: () -> Unit = {
+                            scope.launch {
+                                HistoryManager.deleteHistoryItemWithUndo(
+                                    context,
+                                    item,
+                                    snackbarHostState,
+                                    resources
+                                )
+                            }
+                            Unit
+                        }
                         SwipeableCard(
-                            onDelete = {
-                                scope.launch {
-                                    HistoryManager.deleteHistoryItemWithUndo(
-                                        context,
-                                        item,
-                                        snackbarHostState,
-                                        resources
-                                    )
-                                }
-                            },
+                            onDelete = deleteItem,
                             onClick = {
                                 if (isSelectionMode) {
                                     val historyKey = item.historySelectionKey()
@@ -338,7 +341,9 @@ fun HistoryPage(
                             } else null,
                             name = item.name,
                             logoUrl = item.logoUrl,
-                            url = item.url,
+                            showLogoPlaceholder = true,
+                            url = null,
+                            contentEndPadding = if (isSelectionMode) 16.dp else if (onEdit != null) 144.dp else 96.dp,
                             tags = listOf("${stringResource(R.string.last_played)}: ${item.timestamp.formatDateTime()}"),
                             leadingIcon = if (isSelectionMode) {
                                 {
@@ -351,11 +356,22 @@ fun HistoryPage(
                                 }
                             } else null,
                             trailingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = stringResource(R.string.play),
-                                    tint = MaterialTheme.colorScheme.outline
-                                )
+                                if (!isSelectionMode) {
+                                    IconButton(onClick = deleteItem) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Delete,
+                                            contentDescription = stringResource(R.string.delete_history_item),
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                    IconButton(onClick = { onPlay(item) }) {
+                                        Icon(
+                                            imageVector = Icons.Default.PlayArrow,
+                                            contentDescription = stringResource(R.string.play),
+                                            tint = MaterialTheme.colorScheme.outline
+                                        )
+                                    }
+                                }
                             }
                         )
                     }

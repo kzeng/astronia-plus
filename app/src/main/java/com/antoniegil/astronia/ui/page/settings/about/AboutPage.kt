@@ -23,14 +23,12 @@ import com.antoniegil.astronia.ui.component.PreferenceSwitchWithDivider
 import com.antoniegil.astronia.util.manager.SettingsManager
 
 private const val repoUrl = "https://github.com/kzeng/astronia-plus"
-private const val releaseUrl = "$repoUrl/releases"
 private const val issueUrl = "$repoUrl/issues"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutPage(
     onNavigateBack: () -> Unit,
-    onNavigateToLicense: () -> Unit = {},
     onNavigateToUpdate: () -> Unit = {}
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
@@ -115,26 +113,10 @@ fun AboutPage(
             
             item {
                 PreferenceItemLarge(
-                    title = stringResource(R.string.version_release),
-                    description = stringResource(R.string.version_release_desc),
-                    icon = Icons.Outlined.NewReleases
-                ) { openUrl(releaseUrl) }
-            }
-            
-            item {
-                PreferenceItemLarge(
                     title = stringResource(R.string.issue_feedback),
                     description = stringResource(R.string.issue_feedback_desc),
                     icon = Icons.AutoMirrored.Outlined.ContactSupport
                 ) { openUrl(issueUrl) }
-            }
-            
-            item {
-                PreferenceItemLarge(
-                    title = stringResource(R.string.open_source_licenses_title),
-                    description = stringResource(R.string.open_source_licenses_desc_about),
-                    icon = Icons.Outlined.AutoAwesome
-                ) { onNavigateToLicense() }
             }
             
             item {

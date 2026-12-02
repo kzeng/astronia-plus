@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -54,11 +55,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import coil.request.CachePolicy
-import coil.request.ImageRequest
 import com.antoniegil.astronia.R
 import com.antoniegil.astronia.ui.component.BrandMark
+import com.antoniegil.astronia.ui.component.ChannelLogo
 import com.antoniegil.astronia.ui.component.SearchBar
 import com.antoniegil.astronia.util.manager.ChannelLibraryManager
 import com.antoniegil.astronia.util.manager.ManagedChannel
@@ -235,6 +234,7 @@ fun ChannelLibraryPage(
                     items(visibleChannels, key = { it.stableKey }) { channel ->
                         ChannelLibraryItem(
                             channel = channel,
+                            showRemoveFavorite = selectedCategory == "__favorites__",
                             onPlay = { onPlay(state.source, channel.url, channel.displayName) },
                             onFavorite = {
                                 scope.launch { ChannelLibraryManager.updateChannel(context, channel.copy(favorite = !channel.favorite)) }
@@ -278,32 +278,34 @@ fun ChannelLibraryPage(
 @Composable
 private fun ChannelLibraryItem(
     channel: ManagedChannel,
+    showRemoveFavorite: Boolean,
     onPlay: () -> Unit,
     onFavorite: () -> Unit,
     onEdit: () -> Unit
 ) {
-    val context = LocalContext.current
-    val logoRequest = remember(channel.logoUrl) {
-        ImageRequest.Builder(context)
-            .data(channel.logoUrl.ifBlank { null })
-            .memoryCacheKey(channel.logoUrl)
-            .diskCacheKey(channel.logoUrl)
-            .memoryCachePolicy(CachePolicy.ENABLED)
-            .diskCachePolicy(CachePolicy.ENABLED)
-            .crossfade(true)
-            .build()
-    }
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            AsyncImage(model = logoRequest, contentDescription = null, modifier = Modifier.size(42.dp))
+            ChannelLogo(
+                logoUrl = channel.logoUrl,
+                contentDescription = channel.displayName,
+                modifier = Modifier.size(42.dp),
+                maxWidth = 42.dp,
+                maxHeight = 42.dp
+            )
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(channel.displayName, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (channel.alias.isNotBlank()) Text(channel.sourceName, style = MaterialTheme.typography.bodySmall, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val labels = (channel.sourceGroups + channel.customCategory.split(';').map(String::trim)).filter(String::isNotBlank).distinct().joinToString(" · ")
                 if (labels.isNotBlank()) Text(labels, style = MaterialTheme.typography.bodySmall, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = onFavorite) {
-                Icon(if (channel.favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = stringResource(if (channel.favorite) R.string.remove_favorite else R.string.add_favorite), tint = if (channel.favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            if (showRemoveFavorite) {
+                IconButton(onClick = onFavorite) {
+                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.remove_favorite), tint = MaterialTheme.colorScheme.error)
+                }
+            } else {
+                IconButton(onClick = onFavorite) {
+                    Icon(if (channel.favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = stringResource(if (channel.favorite) R.string.remove_favorite else R.string.add_favorite), tint = if (channel.favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             IconButton(onClick = onEdit) { Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit_channel)) }
             IconButton(onClick = onPlay) { Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.play)) }

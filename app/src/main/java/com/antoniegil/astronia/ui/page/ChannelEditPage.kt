@@ -415,6 +415,7 @@ fun ChannelEditPage(
                             },
                             name = channel.name,
                             logoUrl = channel.logoUrl,
+                            showLogoPlaceholder = true,
                             url = channel.url,
                             leadingIcon = {
                                 if (isSelectionMode) {
