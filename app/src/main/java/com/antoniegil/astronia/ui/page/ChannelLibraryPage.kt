@@ -63,8 +63,6 @@ import com.antoniegil.astronia.ui.component.SearchBar
 import com.antoniegil.astronia.util.manager.ChannelLibraryManager
 import com.antoniegil.astronia.util.manager.ManagedChannel
 import kotlinx.coroutines.launch
-import java.text.DateFormat
-import java.util.Date
 import java.util.Locale
 
 private const val DEFAULT_PLAYLIST = "https://iptv-org.github.io/iptv/index.m3u"
@@ -150,14 +148,6 @@ fun ChannelLibraryPage(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
-            if (state.lastSync > 0) {
-                Text(
-                    text = stringResource(R.string.playlist_sync_status, activeChannels.size, DateFormat.getDateTimeInstance().format(Date(state.lastSync))),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 4.dp)
-                )
-            }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(40.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
